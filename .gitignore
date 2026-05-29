@@ -1,0 +1,10 @@
+# 编译产物
+*.exe
+*.o
+*.obj
+*.out
+
+# 临时文件
+*.log
+*.tmp
+.vscode/
