@@ -1,5 +1,10 @@
 Diagnostics:
   Suppress: redefinition_different_typedef
+  UnusedIncludes: None    # 关闭“未使用include”检查（核心）
+  MissingIncludes: None   # 关闭“缺少include”检查
+  Includes:
+    IgnoreHeader:         # 忽略你的总头文件
+      - all_h\.h
 
 CompileFlags:
   Add:
@@ -8,7 +13,9 @@ CompileFlags:
     - --sysroot=D:/mingw64
     - -ID:/mingw64/include
     - -ID:/mingw64/lib/gcc/x86_64-w64-mingw32/15.1.0/include
+    - -I.                 # 额外加：让clangd找当前目录头文件
   Remove:
     - -stdlib=libc++
+
 Index:
   Background: Skip
