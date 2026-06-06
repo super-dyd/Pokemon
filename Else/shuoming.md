@@ -1,3 +1,3 @@
-g++ main.cpp class/\*.cpp -o main -std=c++17
+g++ main.cpp class/*.cpp functions/*.cpp -o main -std=c++17
 
 ./main

@@ -9,6 +9,30 @@ int main()
 {
     srand((unsigned)time(NULL));
 
+    // ==================== 宝可梦对战测试 ====================
+    Pokemon myPoke("皮卡丘", 5, 100, 100, 50, 50, 10, 20, 15, "电");
+    Pokemon aiPoke("杰尼龟", 5, 120, 120, 50, 50, 15, 15, 12, "水");
+
+    myPoke.setSkill(0, new Skill("电击", 25, "电", 10));
+    myPoke.setSkill(1, new Skill("电光一闪", 30, "普通", 15));
+    myPoke.setSkill(2, new Skill("十万伏特", 40, "电", 20));
+
+    aiPoke.setSkill(0, new Skill("水枪", 25, "水", 10));
+    aiPoke.setSkill(1, new Skill("撞击", 20, "普通", 8));
+    aiPoke.setSkill(2, new Skill("泡沫光线", 35, "水", 18));
+
+    cout << "===== 对战测试 =====" << endl;
+    cout << "你的宝可梦：" << endl;
+    myPoke.displayInfo();
+    cout << endl << "AI的宝可梦：" << endl;
+    aiPoke.displayInfo();
+    cout << endl;
+
+    battle(myPoke, aiPoke);
+
+    cout << endl << "===== 继续游戏 =====" << endl;
+    // ====================================================
+
     Map map;
     Player player(0, 0);
     Dice dice;

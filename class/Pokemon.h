@@ -2,6 +2,7 @@
 #define POKEMON_H
 
 #include <string>
+#include "Skill.h"
 
 using namespace std;
 
@@ -23,11 +24,14 @@ private:
     int defenseBuff;
     int speedBuff;
     int maxHpBuff;
+    
+    Skill* skills[4];
 
 public:
     Pokemon();
     Pokemon(string name, int level, int hp, int maxHp, int energy, int maxEnergy,
             int defense, int attack, int speed, string element);
+    ~Pokemon();
 
     string getName() const;
     int getLevel() const;
@@ -49,6 +53,8 @@ public:
     int getDefenseBuff() const;
     int getSpeedBuff() const;
     int getMaxHpBuff() const;
+    
+    Skill* getSkill(int index) const;
 
     void setName(string name);
     void setLevel(int level);
@@ -60,6 +66,8 @@ public:
     void setAttack(int attack);
     void setSpeed(int speed);
     void setElement(string element);
+    
+    void setSkill(int index, Skill* skill);
     
     void addAttackBuff(int value);
     void addDefenseBuff(int value);
@@ -73,7 +81,9 @@ public:
     void useEnergy(int amount);
     void restoreEnergy(int amount);
     void levelUp();
+    bool isDead() const;
     void displayInfo() const;
+    void displaySkills() const;
 };
 
 #endif

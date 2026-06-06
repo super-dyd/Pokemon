@@ -18,6 +18,11 @@ Pokemon::Pokemon()
     defenseBuff = 0;
     speedBuff = 0;
     maxHpBuff = 0;
+    
+    for (int i = 0; i < 4; i++)
+    {
+        skills[i] = nullptr;
+    }
 }
 
 Pokemon::Pokemon(string name, int level, int hp, int maxHp, int energy, int maxEnergy,
@@ -38,6 +43,20 @@ Pokemon::Pokemon(string name, int level, int hp, int maxHp, int energy, int maxE
     this->defenseBuff = 0;
     this->speedBuff = 0;
     this->maxHpBuff = 0;
+    
+    for (int i = 0; i < 4; i++)
+    {
+        skills[i] = nullptr;
+    }
+}
+
+Pokemon::~Pokemon()
+{
+    for (int i = 0; i < 4; i++)
+    {
+        delete skills[i];
+        skills[i] = nullptr;
+    }
 }
 
 string Pokemon::getName() const
@@ -261,6 +280,11 @@ void Pokemon::levelUp()
     speed += 1;
 }
 
+bool Pokemon::isDead() const
+{
+    return hp <= 0;
+}
+
 void Pokemon::displayInfo() const
 {
     cout << "===== " << name << " =====" << endl;
@@ -280,4 +304,60 @@ void Pokemon::displayInfo() const
     if (speedBuff != 0)
         cout << " (" << (speedBuff > 0 ? "+" : "") << speedBuff << ")";
     cout << endl;
+    cout << "技能:" << endl;
+    for (int i = 0; i < 4; i++)
+    {
+        if (skills[i] != nullptr)
+        {
+            cout << "  [" << i << "] " << skills[i]->getName() 
+                 << " - 威力: " << skills[i]->getDamage()
+                 << " 属性: " << skills[i]->getElement()
+                 << " 消耗: " << skills[i]->getCost() << " SP" << endl;
+        }
+        else
+        {
+            cout << "  [" << i << "] -" << endl;
+        }
+    }
+}
+
+Skill* Pokemon::getSkill(int index) const
+{
+    if (index >= 0 && index < 4)
+    {
+        return skills[index];
+    }
+    return nullptr;
+}
+
+void Pokemon::setSkill(int index, Skill* skill)
+{
+    if (index >= 0 && index < 4)
+    {
+        delete skills[index];
+        skills[index] = skill;
+    }
+}
+
+void Pokemon::displaySkills() const
+{
+    cout << "技能列表:" << endl;
+    for (int i = 0; i < 4; i += 2)
+    {
+        cout << " " << (i + 1) << ". ";
+        if (skills[i] != nullptr)
+            cout << skills[i]->getName();
+        else
+            cout << "-";
+        
+        cout << "     ";
+        
+        cout << (i + 2) << ". ";
+        if (skills[i + 1] != nullptr)
+            cout << skills[i + 1]->getName();
+        else
+            cout << "-";
+        
+        cout << endl;
+    }
 }

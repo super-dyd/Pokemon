@@ -4,11 +4,11 @@ title 编译并运行游戏
 
 echo ==============================
 echo 正在编译...
-echo g++ main.cpp class/*.cpp -o main -std=c++17 -Wall
+echo g++ *.cpp class/*.cpp functions/*.cpp -o main -std=c++17 -Wall
 echo ==============================
 
-:: 编译命令（自动包含class下所有cpp）
-g++ main.cpp class/*.cpp -o main -std=c++17 -Wall
+::【只改这一行，全目录一次性编译全部cpp】
+g++ *.cpp class/*.cpp functions/*.cpp -o main -std=c++17 -Wall
 
 :: 判断编译结果
 if %errorlevel% equ 0 (

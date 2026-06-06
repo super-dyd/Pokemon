@@ -5,5 +5,9 @@
 #include "class/Dice.h"
 #include "class/Map.h"
 #include "class/Player.h"
+#include "class/Pokemon.h"
+#include "class/Skill.h"
+#include "class/Tile.h"
+#include "functions/F_all.h"
 
 #endif
