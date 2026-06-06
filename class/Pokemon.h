@@ -26,8 +26,10 @@ private:
     int maxHpBuff;
     
     Skill* skills[4];
+    static Skill* defaultSkills[4];
 
 public:
+    static void initDefaultSkills();
     Pokemon();
     Pokemon(string name, int level, int hp, int maxHp, int energy, int maxEnergy,
             int defense, int attack, int speed, string element);
@@ -84,6 +86,7 @@ public:
     bool isDead() const;
     void displayInfo() const;
     void displaySkills() const;
+    string getHpBar() const;
 };
 
 #endif

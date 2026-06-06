@@ -1,6 +1,16 @@
 #include "Pokemon.h"
 #include <iostream>
 
+Skill* Pokemon::defaultSkills[4];
+
+void Pokemon::initDefaultSkills()
+{
+    defaultSkills[0] = new Skill("跳个舞", 0, "普通", 0);
+    defaultSkills[1] = new Skill("讲个笑话", 0, "普通", 0);
+    defaultSkills[2] = new Skill("微笑", 0, "普通", 0);
+    defaultSkills[3] = new Skill("发呆", 0, "普通", 0);
+}
+
 Pokemon::Pokemon()
 {
     name = "Unknown";
@@ -21,7 +31,7 @@ Pokemon::Pokemon()
     
     for (int i = 0; i < 4; i++)
     {
-        skills[i] = nullptr;
+        skills[i] = defaultSkills[i];
     }
 }
 
@@ -46,7 +56,7 @@ Pokemon::Pokemon(string name, int level, int hp, int maxHp, int energy, int maxE
     
     for (int i = 0; i < 4; i++)
     {
-        skills[i] = nullptr;
+        skills[i] = defaultSkills[i];
     }
 }
 
@@ -54,7 +64,6 @@ Pokemon::~Pokemon()
 {
     for (int i = 0; i < 4; i++)
     {
-        delete skills[i];
         skills[i] = nullptr;
     }
 }
@@ -334,8 +343,14 @@ void Pokemon::setSkill(int index, Skill* skill)
 {
     if (index >= 0 && index < 4)
     {
-        delete skills[index];
-        skills[index] = skill;
+        if (skill == nullptr)
+        {
+            skills[index] = defaultSkills[index];
+        }
+        else
+        {
+            skills[index] = skill;
+        }
     }
 }
 
@@ -360,4 +375,26 @@ void Pokemon::displaySkills() const
         
         cout << endl;
     }
+}
+
+string Pokemon::getHpBar() const
+{
+    const int barLen = 20;
+    int curHp = hp;
+    int maxHpVal = getEffectiveMaxHp();
+    
+    if (maxHpVal <= 0)
+        curHp = 0;
+    
+    float rate = (float)curHp / maxHpVal;
+    int fill = rate * barLen;
+    
+    string bar = "[";
+    for (int i = 0; i < fill; i++)
+        bar += "█";
+    for (int i = fill; i < barLen; i++)
+        bar += " ";
+    bar += "] " + to_string(curHp) + "/" + to_string(maxHpVal);
+    
+    return bar;
 }

@@ -9,6 +9,8 @@ int main()
 {
     srand((unsigned)time(NULL));
 
+    Pokemon::initDefaultSkills();
+
     // ==================== 宝可梦对战测试 ====================
     Pokemon myPoke("皮卡丘", 5, 100, 100, 50, 50, 10, 20, 15, "电");
     Pokemon aiPoke("杰尼龟", 5, 120, 120, 50, 50, 15, 15, 12, "水");
