@@ -1,6 +1,9 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 
+#include <iostream>
+#include <iomanip>
+
 class LevelSystem
 {
 private:
@@ -16,6 +19,7 @@ public:
     int getLevel()    const;
     int getExp()      const;
     int getExpNeed()  const;
+    void showExpBar(int barWidth = 20) const;
 };
 
 #endif

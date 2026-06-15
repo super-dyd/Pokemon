@@ -52,3 +52,26 @@ int LevelSystem::getExpNeed() const
 {
     return expNeed;
 }
+
+void LevelSystem::showExpBar(int barWidth) const
+{
+    std::cout << "当前等级：" << level << std::endl;
+    
+    if (level >= 100)
+    {
+        std::cout << "【已满级，无需积累经验】" << std::endl;
+        return;
+    }
+
+    double rate = static_cast<double>(exp) / expNeed;
+    int fillNum = static_cast<int>(barWidth * rate);
+
+    std::string bar;
+    for (int i = 0; i < fillNum; i++) bar += "■";
+    for (int i = 0; i < barWidth - fillNum; i++) bar += "□";
+
+    std::cout << "经验：" << bar << "  "
+              << exp << "/" << expNeed
+              << " (" << std::fixed << std::setprecision(1) << rate * 100 << "%)"
+              << std::endl;
+}

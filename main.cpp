@@ -18,13 +18,15 @@ int main()
     testPoke.displayInfo();
     cout << endl;
 
-    cout << "添加400经验值（升级所需经验：1×80=80）..." << endl;
-    testPoke.addExp(400);
+    cout << "升级公式：expNeed = level × 80" << endl;
+    cout << "从1级升到6级需要: 80+160+240+320+400 = 1200经验" << endl;
+    cout << "添加1200经验值..." << endl;
+    testPoke.addExp(1252);
     cout << "升级后状态（等级6）：" << endl;
     testPoke.displayInfo();
     cout << endl;
 
-    cout << "属性成长验证：" << endl;
+    cout << "属性成长验证（每级：能量+3, 生命+2, 攻击/防御/速度+1）：" << endl;
     cout << "基础能量30 + (6-1)×3 = " << 30 + 5*3 << " (实际: " << testPoke.getMaxEnergy() << ")" << endl;
     cout << "基础生命50 + (6-1)×2 = " << 50 + 5*2 << " (实际: " << testPoke.getMaxHp() << ")" << endl;
     cout << "基础攻击15 + (6-1)×1 = " << 15 + 5*1 << " (实际: " << testPoke.getAttack() << ")" << endl;

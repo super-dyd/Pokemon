@@ -309,7 +309,7 @@ bool Pokemon::isDead() const
 void Pokemon::displayInfo() const
 {
     cout << "===== " << name << " =====" << endl;
-    cout << "等级: " << levelSys.getLevel() << endl;
+    levelSys.showExpBar();
     cout << "属性: " << element << endl;
     cout << "生命值: " << hp << "/" << getEffectiveMaxHp() << endl;
     cout << "能量值: " << energy << "/" << maxEnergy << endl;
