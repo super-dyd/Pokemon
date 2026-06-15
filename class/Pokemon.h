@@ -3,6 +3,7 @@
 
 #include <string>
 #include "Skill.h"
+#include "level.h"
 
 using namespace std;
 
@@ -10,7 +11,7 @@ class Pokemon
 {
 private:
     string name;
-    int level;
+    LevelSystem levelSys;
     int hp;
     int maxHp;
     int energy;
@@ -20,6 +21,12 @@ private:
     int speed;
     string element;
     
+    int baseMaxEne;
+    int baseHp;
+    int baseAtk;
+    int baseDef;
+    int baseSpeed;
+    
     int attackBuff;
     int defenseBuff;
     int speedBuff;
@@ -28,11 +35,12 @@ private:
     Skill* skills[4];
     static Skill* defaultSkills[4];
 
+    void refreshAllAttributes();
+
 public:
     static void initDefaultSkills();
     Pokemon();
-    Pokemon(string name, int level, int hp, int maxHp, int energy, int maxEnergy,
-            int defense, int attack, int speed, string element);
+    Pokemon(string name, int initLv, int baseEne, int baseHp, int baseAtk, int baseDef, int baseSpeed, string element);
     ~Pokemon();
 
     string getName() const;
@@ -59,7 +67,6 @@ public:
     Skill* getSkill(int index) const;
 
     void setName(string name);
-    void setLevel(int level);
     void setHp(int hp);
     void setMaxHp(int maxHp);
     void setEnergy(int energy);
@@ -82,7 +89,7 @@ public:
     void heal(int amount);
     void useEnergy(int amount);
     void restoreEnergy(int amount);
-    void levelUp();
+    void addExp(int add);
     bool isDead() const;
     void displayInfo() const;
     void displaySkills() const;

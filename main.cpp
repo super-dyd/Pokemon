@@ -11,9 +11,30 @@ int main()
 
     Pokemon::initDefaultSkills();
 
+    // ==================== 等级提升测试 ====================
+    cout << "===== 等级提升测试 =====" << endl;
+    Pokemon testPoke("小火龙", 1, 30, 50, 15, 8, 10, "火");
+    cout << "初始状态（等级1）：" << endl;
+    testPoke.displayInfo();
+    cout << endl;
+
+    cout << "添加400经验值（升级所需经验：1×80=80）..." << endl;
+    testPoke.addExp(400);
+    cout << "升级后状态（等级6）：" << endl;
+    testPoke.displayInfo();
+    cout << endl;
+
+    cout << "属性成长验证：" << endl;
+    cout << "基础能量30 + (6-1)×3 = " << 30 + 5*3 << " (实际: " << testPoke.getMaxEnergy() << ")" << endl;
+    cout << "基础生命50 + (6-1)×2 = " << 50 + 5*2 << " (实际: " << testPoke.getMaxHp() << ")" << endl;
+    cout << "基础攻击15 + (6-1)×1 = " << 15 + 5*1 << " (实际: " << testPoke.getAttack() << ")" << endl;
+    cout << "基础防御8  + (6-1)×1 = " << 8 + 5*1 << " (实际: " << testPoke.getDefense() << ")" << endl;
+    cout << "基础速度10 + (6-1)×1 = " << 10 + 5*1 << " (实际: " << testPoke.getSpeed() << ")" << endl;
+    cout << endl;
+
     // ==================== 宝可梦对战测试 ====================
-    Pokemon myPoke("皮卡丘", 5, 100, 100, 50, 50, 10, 20, 15, "电");
-    Pokemon aiPoke("杰尼龟", 5, 120, 120, 50, 50, 15, 15, 12, "水");
+    Pokemon myPoke("皮卡丘", 5, 50, 100, 20, 10, 15, "电");
+    Pokemon aiPoke("杰尼龟", 5, 50, 120, 15, 15, 12, "水");
 
     myPoke.setSkill(0, new Skill("电击", 25, "电", 10));
     myPoke.setSkill(1, new Skill("电光一闪", 30, "普通", 15));

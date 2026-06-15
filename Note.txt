@@ -1,0 +1,187 @@
+========================================
+              Pokemon 类速查
+========================================
+
+【成员变量】
+name       - 名字 (string)
+levelSys   - 等级系统 (LevelSystem)
+hp         - 当前血量 (int)
+maxHp      - 最大血量 (int)
+energy     - 当前能量 (int)
+maxEnergy  - 最大能量 (int)
+defense    - 防御力 (int)
+attack     - 攻击力 (int)
+speed      - 速度 (int)
+element    - 属性 (string: "电" "火" "水" "普通")
+
+【基础属性】
+baseMaxEne - 基础能量上限
+baseHp     - 基础生命上限  
+baseAtk    - 基础攻击力
+baseDef    - 基础防御力
+baseSpeed  - 基础速度
+
+【Buff变量】
+attackBuff   - 攻击Buff
+defenseBuff  - 防御Buff  
+speedBuff    - 速度Buff
+maxHpBuff    - 最大生命Buff
+
+【技能数组】
+skills[4]    - 4个技能槽，默认填充发呆技能
+
+【属性成长公式】
+maxEnergy = baseMaxEne + (等级-1) * 3
+maxHp     = baseHp     + (等级-1) * 2
+attack    = baseAtk    + (等级-1) * 1
+defense   = baseDef    + (等级-1) * 1
+speed     = baseSpeed  + (等级-1) * 1
+
+【获取方法】
+getName()              getLevel()
+getHp()                getMaxHp()
+getEnergy()            getMaxEnergy()
+getDefense()           getAttack()
+getSpeed()             getElement()
+
+getEffectiveAttack()   getEffectiveDefense()
+getEffectiveSpeed()    getEffectiveMaxHp()
+
+getAttackBuff()        getDefenseBuff()
+getSpeedBuff()         getMaxHpBuff()
+
+getSkill(index)        - 获取技能(0-3)
+
+【设置方法】
+setName(name)          setHp(hp)
+setMaxHp(maxHp)        setEnergy(energy)
+setMaxEnergy(maxEnergy) setDefense(defense)
+setAttack(attack)      setSpeed(speed)
+setElement(element)    setSkill(index, skill)
+
+【Buff操作】
+addAttackBuff(val)     addDefenseBuff(val)
+addSpeedBuff(val)      addMaxHpBuff(val)
+resetAllBuffs()        - 重置所有Buff
+
+【战斗方法】
+takeDamage(damage)     - 受到伤害
+heal(amount)           - 恢复生命
+useEnergy(amount)      - 使用能量
+restoreEnergy(amount)  - 恢复能量
+addExp(add)            - 增加经验（自动升级）
+isDead()               - 是否死亡
+
+【显示方法】
+displayInfo()          - 显示详细信息
+displaySkills()        - 显示技能列表
+getHpBar()             - 获取ASCII血条字符串
+
+【静态方法】
+initDefaultSkills()    - 初始化默认技能(跳个舞/讲笑话/微笑/发呆)
+
+【构造函数】
+Pokemon()                              - 默认构造(等级1)
+Pokemon(name, initLv, baseEne, baseHp, baseAtk, baseDef, baseSpeed, element)
+
+========================================
+                Skill 类速查
+========================================
+
+【成员变量】
+skillName  - 技能名称 (string)
+power      - 技能威力 (int)
+element    - 属性类型 (string)
+costSp     - 能量消耗 (int)
+
+【构造函数】
+Skill(name, pow, elem, spCost)
+
+【获取方法】
+getName()      - 获取技能名
+getDamage()    - 获取威力(=power)
+getElement()   - 获取属性
+getCost()      - 获取消耗
+
+【析构函数】
+virtual ~Skill() = default
+
+========================================
+              LevelSystem 类速查
+========================================
+
+【成员变量】
+level     - 当前等级
+exp       - 当前经验值
+expNeed   - 升级所需经验值
+
+【静态常量】
+MAX_LEVEL = 100 - 等级上限
+
+【升级公式】
+expNeed = level * 80
+
+【构造函数】
+LevelSystem(initLv=1) - 默认等级1
+
+【方法】
+addExp(add)      - 增加经验（自动连续升级）
+levelUp()        - 单次升级
+getLevel()       - 获取当前等级
+getExp()         - 获取当前经验值
+getExpNeed()     - 获取升级所需经验
+
+========================================
+                 Map 类速查
+========================================
+
+【静态常量】
+WIDTH  = 12   - 地图宽度
+HEIGHT = 5    - 地图高度
+
+【成员变量】
+grid[HEIGHT][WIDTH] - 静态二维数组，存储地图数据
+
+【格子类型】
+0 - 方格(通路)
+1 - 圆圈(玩家位置)
+2 - 感叹号(事件点)
+3 - 空格(空白区域)
+
+【构造函数】
+Map() - 构造时自动初始化地图边框
+
+【方法】
+print()         - 打印地图（按类型显示对应符号）
+update(x, y, value)  - 修改指定坐标的值(0-3)
+get()           - 返回 const int* 指针，只读遍历
+getWidth()      - 获取宽度(静态)
+getHeight()     - 获取高度(静态)
+
+========================================
+                Player 类速查
+========================================
+
+【成员变量】
+curX, curY      - 当前坐标
+startX, startY  - 起点坐标
+index           - 路径索引(初始-1)
+
+【静态常量】
+MAX_STEPS = 30 - 最大步数
+
+【静态数组】
+preX[MAX_STEPS] - X方向前缀和(相对起点偏移)
+preY[MAX_STEPS] - Y方向前缀和(相对起点偏移)
+
+【构造函数】
+Player(x=0, y=0) - 默认起点(0,0)
+
+【方法】
+getX()          - 返回当前X坐标
+getY()          - 返回当前Y坐标
+move(step)      - 移动step步
+                 index += step
+                 curX = startX + preX[index]
+                 curY = startY + preY[index]
+isFinished()    - 是否到达终点(index >= MAX_STEPS-1)

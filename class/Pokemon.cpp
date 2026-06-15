@@ -12,16 +12,14 @@ void Pokemon::initDefaultSkills()
 }
 
 Pokemon::Pokemon()
+    : levelSys(1)
 {
     name = "Unknown";
-    level = 1;
-    hp = 100;
-    maxHp = 100;
-    energy = 50;
-    maxEnergy = 50;
-    defense = 5;
-    attack = 10;
-    speed = 8;
+    baseMaxEne = 50;
+    baseHp = 100;
+    baseAtk = 10;
+    baseDef = 5;
+    baseSpeed = 8;
     element = "Normal";
     
     attackBuff = 0;
@@ -29,35 +27,52 @@ Pokemon::Pokemon()
     speedBuff = 0;
     maxHpBuff = 0;
     
+    refreshAllAttributes();
+    hp = maxHp;
+    energy = maxEnergy;
+    
     for (int i = 0; i < 4; i++)
     {
         skills[i] = defaultSkills[i];
     }
 }
 
-Pokemon::Pokemon(string name, int level, int hp, int maxHp, int energy, int maxEnergy,
-                int defense, int attack, int speed, string element)
+Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAtk, int baseDef, int baseSpeed, string element)
+    : levelSys(initLv)
 {
     this->name = name;
-    this->level = level;
-    this->hp = hp;
-    this->maxHp = maxHp;
-    this->energy = energy;
-    this->maxEnergy = maxEnergy;
-    this->defense = defense;
-    this->attack = attack;
-    this->speed = speed;
+    this->baseMaxEne = baseEne;
+    this->baseHp = baseHpVal;
+    this->baseAtk = baseAtk;
+    this->baseDef = baseDef;
+    this->baseSpeed = baseSpeed;
     this->element = element;
     
-    this->attackBuff = 0;
-    this->defenseBuff = 0;
-    this->speedBuff = 0;
-    this->maxHpBuff = 0;
+    attackBuff = 0;
+    defenseBuff = 0;
+    speedBuff = 0;
+    maxHpBuff = 0;
+    
+    refreshAllAttributes();
+    hp = maxHp;
+    energy = maxEnergy;
     
     for (int i = 0; i < 4; i++)
     {
         skills[i] = defaultSkills[i];
     }
+}
+
+void Pokemon::refreshAllAttributes()
+{
+    int lv = levelSys.getLevel();
+    int delta = lv - 1;
+    
+    maxEnergy = baseMaxEne + delta * 3;
+    maxHp     = baseHp     + delta * 2;
+    attack    = baseAtk    + delta * 1;
+    defense   = baseDef    + delta * 1;
+    speed     = baseSpeed  + delta * 1;
 }
 
 Pokemon::~Pokemon()
@@ -75,7 +90,7 @@ string Pokemon::getName() const
 
 int Pokemon::getLevel() const
 {
-    return level;
+    return levelSys.getLevel();
 }
 
 int Pokemon::getHp() const
@@ -163,10 +178,7 @@ void Pokemon::setName(string name)
     this->name = name;
 }
 
-void Pokemon::setLevel(int level)
-{
-    this->level = level;
-}
+
 
 void Pokemon::setHp(int hp)
 {
@@ -277,16 +289,16 @@ void Pokemon::restoreEnergy(int amount)
     }
 }
 
-void Pokemon::levelUp()
+void Pokemon::addExp(int add)
 {
-    level++;
-    maxHp += 10;
-    hp = maxHp;
-    maxEnergy += 5;
-    energy = maxEnergy;
-    attack += 2;
-    defense += 1;
-    speed += 1;
+    int oldLv = levelSys.getLevel();
+    levelSys.addExp(add);
+    if (levelSys.getLevel() > oldLv)
+    {
+        refreshAllAttributes();
+        energy = maxEnergy;
+        hp = maxHp;
+    }
 }
 
 bool Pokemon::isDead() const
@@ -297,7 +309,7 @@ bool Pokemon::isDead() const
 void Pokemon::displayInfo() const
 {
     cout << "===== " << name << " =====" << endl;
-    cout << "等级: " << level << endl;
+    cout << "等级: " << levelSys.getLevel() << endl;
     cout << "属性: " << element << endl;
     cout << "生命值: " << hp << "/" << getEffectiveMaxHp() << endl;
     cout << "能量值: " << energy << "/" << maxEnergy << endl;
