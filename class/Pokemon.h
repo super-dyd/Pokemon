@@ -96,6 +96,12 @@ public:
     
     void resetAllBuffs();
 
+    // ==================== 技能释放 ====================
+    bool useSkill(int idx);
+
+    // ==================== 伤害计算 ====================
+    void takeDamageFrom(Pokemon* attacker, int skillIdx);
+
     void takeDamage(int damage);
     void heal(int amount);
     void useEnergy(int amount);

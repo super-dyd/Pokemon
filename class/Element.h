@@ -1,16 +1,20 @@
 #ifndef ELEMENT_H
 #define ELEMENT_H
 
+#include <string>
+
 enum EleType
 {
-    GOLD    = 0,
-    WOOD    = 1,
-    WATER   = 2,
-    FIRE    = 3,
-    EARTH   = 4,
-    ELECTRIC= 5
+    NORMAL  = 0,
+    GOLD    = 1,
+    WOOD    = 2,
+    WATER   = 3,
+    FIRE    = 4,
+    EARTH   = 5,
+    ELECTRIC= 6
 };
 
 double getEleRate(int atkEle, int defEle);
+std::string elemToStr(int elem);
 
 #endif

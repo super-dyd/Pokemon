@@ -1,15 +1,16 @@
 #include "Pokemon.h"
 #include <iostream>
+#include <cmath>
 #include "Element.h"
 
 Skill* Pokemon::defaultSkills[4];
 
 void Pokemon::initDefaultSkills()
 {
-    defaultSkills[0] = new Skill("跳个舞", 0, "普通", 0);
-    defaultSkills[1] = new Skill("讲个笑话", 0, "普通", 0);
-    defaultSkills[2] = new Skill("微笑", 0, "普通", 0);
-    defaultSkills[3] = new Skill("发呆", 0, "普通", 0);
+    defaultSkills[0] = new Skill("跳个舞", 0, "普通", NORMAL, 0, 0);
+    defaultSkills[1] = new Skill("讲个笑话", 0, "普通", NORMAL, 0, 0);
+    defaultSkills[2] = new Skill("微笑", 0, "普通", NORMAL, 0, 0);
+    defaultSkills[3] = new Skill("发呆", 0, "普通", NORMAL, 0, 0);
 }
 
 Pokemon::Pokemon()
@@ -22,7 +23,7 @@ Pokemon::Pokemon()
     baseDef = 5;
     baseSpeed = 8;
     element = "Normal";
-    elementId = GOLD;
+    elementId = NORMAL;
     
     favor = 0;
     
@@ -51,7 +52,7 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     this->baseDef = baseDef;
     this->baseSpeed = baseSpeed;
     this->element = element;
-    this->elementId = GOLD;
+    this->elementId = NORMAL;
     
     favor = 0;
     
@@ -280,6 +281,69 @@ void Pokemon::resetAllBuffs()
     maxHpBuff = 0;
 }
 
+// ===================== 技能释放（能量消耗）====================
+bool Pokemon::useSkill(int idx)
+{
+    Skill* sk = getSkill(idx);
+    if (!sk)
+    {
+        cout << " [警告] 第" << idx << "格没有技能！" << endl;
+        return false;
+    }
+
+    // 能量不足检测
+    if (energy < sk->getEnergyCost())
+    {
+        cout << " [警告] 能量不足！需要 " << sk->getEnergyCost()
+             << " 点，当前 " << energy << " 点。" << endl;
+        return false;
+    }
+
+    // 扣能量
+    energy -= sk->getEnergyCost();
+    cout << " " << name << " 发动了【" << sk->getName() << "】！消耗 "
+         << sk->getEnergyCost() << " 点能量，剩余 " << energy << " 点。" << endl;
+    return true;
+}
+
+// ===================== 伤害计算（新公式）====================
+void Pokemon::takeDamageFrom(Pokemon* attacker, int skillIdx)
+{
+    if (!attacker) return;
+    Skill* sk = attacker->getSkill(skillIdx);
+    if (!sk) return;
+
+    int Lv = attacker->getLevel();
+    int power = sk->getPower();
+    int atk = attacker->getAttack();
+    int def = this->defense;
+    int atkElem = sk->getElemType();
+    int defElem = this->elementId;
+
+    // 基础伤害 = floor(((2*Lv/5+2)*威力*攻击/防御/50)+2)
+    double baseDmg = ((2.0 * Lv / 5.0 + 2.0) * power * atk * 1.0 / def / 50.0) + 2.0;
+    int base = static_cast<int>(floor(baseDmg));
+
+    // 五行克制倍率
+    double rate = getEleRate(atkElem, defElem);
+
+    // 最终伤害 = floor(基础伤害 * 克制倍率)，保底1点
+    int finalDmg = static_cast<int>(floor(base * rate));
+    if (finalDmg < 1) finalDmg = 1;
+
+    // 扣血（触发HP保底，不低于0）
+    this->hp -= finalDmg;
+    if (this->hp < 0) this->hp = 0;
+
+    cout << " === 伤害计算 ===" << endl;
+    cout << " 基础伤害 = " << base
+         << " 五行倍率 = " << rate
+         << " (" << elemToStr(atkElem) << " vs " << elemToStr(defElem) << ")"
+         << " 最终伤害 = " << finalDmg << endl;
+    cout << " " << this->name << " 受到 " << finalDmg << " 点伤害！"
+         << "（剩余HP: " << this->hp << "/" << this->maxHp << "）" << endl;
+}
+
 void Pokemon::takeDamage(int damage)
 {
     int actualDamage = damage - getEffectiveDefense();
@@ -366,7 +430,7 @@ void Pokemon::displayInfo() const
             cout << "  [" << i << "] " << skills[i]->getName() 
                  << " - 威力: " << skills[i]->getDamage()
                  << " 属性: " << skills[i]->getElement()
-                 << " 消耗: " << skills[i]->getCost() << " SP" << endl;
+                 << " 能量消耗: " << skills[i]->getEnergyCost() << endl;
         }
         else
         {

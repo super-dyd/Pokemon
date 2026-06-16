@@ -12,7 +12,9 @@ maxEnergy  - 最大能量 (int)
 defense    - 防御力 (int)
 attack     - 攻击力 (int)
 speed      - 速度 (int)
-element    - 属性 (string: "电" "火" "水" "普通")
+element    - 属性名称 (string: "电" "火" "水" "普通" "金" "木" "土")
+elementId  - 属性编号 (int: 见Element类)
+favor      - 好感度 (int)
 
 【基础属性】
 baseMaxEne - 基础能量上限
@@ -29,6 +31,7 @@ maxHpBuff    - 最大生命Buff
 
 【技能数组】
 skills[4]    - 4个技能槽，默认填充发呆技能
+static Skill* defaultSkills[4] - 默认技能模板
 
 【属性成长公式】
 maxEnergy = baseMaxEne + (等级-1) * 3
@@ -43,6 +46,7 @@ getHp()                getMaxHp()
 getEnergy()            getMaxEnergy()
 getDefense()           getAttack()
 getSpeed()             getElement()
+getElementId()         getFavor()
 
 getEffectiveAttack()   getEffectiveDefense()
 getEffectiveSpeed()    getEffectiveMaxHp()
@@ -57,7 +61,9 @@ setName(name)          setHp(hp)
 setMaxHp(maxHp)        setEnergy(energy)
 setMaxEnergy(maxEnergy) setDefense(defense)
 setAttack(attack)      setSpeed(speed)
-setElement(element)    setSkill(index, skill)
+setElement(element)    setElementId(id)
+setSkill(index, skill)
+setFavor(val)          addFavor(delta)
 
 【Buff操作】
 addAttackBuff(val)     addDefenseBuff(val)
@@ -65,7 +71,9 @@ addSpeedBuff(val)      addMaxHpBuff(val)
 resetAllBuffs()        - 重置所有Buff
 
 【战斗方法】
-takeDamage(damage)     - 受到伤害
+takeDamage(damage)     - 受到固定伤害(旧方法)
+takeDamageFrom(attacker, skillIdx) - 新伤害公式计算
+useSkill(idx)          - 尝试释放技能(能量消耗检测)
 heal(amount)           - 恢复生命
 useEnergy(amount)      - 使用能量
 restoreEnergy(amount)  - 恢复能量
@@ -84,27 +92,66 @@ initDefaultSkills()    - 初始化默认技能(跳个舞/讲笑话/微笑/发呆
 Pokemon()                              - 默认构造(等级1)
 Pokemon(name, initLv, baseEne, baseHp, baseAtk, baseDef, baseSpeed, element)
 
+【新伤害公式】
+基础伤害 = floor( ((2*Lv/5 + 2) * 威力 * 攻击 / 防御 / 50) + 2 )
+最终伤害 = floor(基础伤害 * 元素克制倍率)，保底1点
+
 ========================================
-                Skill 类速查
+              Skill 类速查
 ========================================
 
 【成员变量】
 skillName  - 技能名称 (string)
 power      - 技能威力 (int)
-element    - 属性类型 (string)
-costSp     - 能量消耗 (int)
+element    - 属性名称 (string)
+elemType   - 属性编号 (int: 见Element类)
+costSp     - SP消耗 (int)
+energyCost - 能量消耗 (int)
 
 【构造函数】
-Skill(name, pow, elem, spCost)
+Skill(name, pow, elem, elemId, spCost, eCost)
 
 【获取方法】
-getName()      - 获取技能名
-getDamage()    - 获取威力(=power)
-getElement()   - 获取属性
-getCost()      - 获取消耗
+getName()         - 获取技能名
+getDamage()       - 获取威力(=power)
+getPower()        - 获取威力(同getDamage)
+getElement()      - 获取属性名称
+getElemType()     - 获取属性编号
+getCost()         - 获取SP消耗
+getEnergyCost()   - 获取能量消耗
+
+【设置方法】
+setEnergyCost(c)  - 设置能量消耗
+setElemType(e)    - 设置属性编号
 
 【析构函数】
 virtual ~Skill() = default
+
+========================================
+              Element 类速查
+========================================
+
+【元素枚举】
+NORMAL   = 0  - 普通
+GOLD     = 1  - 金
+WOOD     = 2  - 木
+WATER    = 3  - 水
+FIRE     = 4  - 火
+EARTH    = 5  - 土
+ELECTRIC = 6  - 电
+
+【元素克制规则】
+金克木  木克土  土克水  水克火  火克金
+土克电  电克金  电克水
+克制倍率 1.2倍，被克制 0.8倍，其余 1.0倍
+
+【函数】
+double getEleRate(int atkEle, int defEle)
+  - 根据攻击者和防御者属性，返回克制倍率
+  - 非法属性默认返回 1.0
+
+std::string elemToStr(int elem)
+  - 将元素编号转为中文名称字符串
 
 ========================================
               LevelSystem 类速查
@@ -205,3 +252,27 @@ preY = {0, 0, 0, 1, 2}
 【终点锁定机制】
 到达终点后，即使骰子点数超出，玩家位置仍停在终点(6,9)，
 index 不会超过 MAX_STEPS - 1，确保玩家不会走出地图边界。
+
+========================================
+              战斗流程说明
+========================================
+
+【技能释放流程】
+1. 调用 useSkill(idx) 尝试释放技能
+2. 检查技能是否存在
+3. 检查能量是否足够
+4. 扣除能量，返回true；能量不足返回false并提示
+
+【伤害计算流程】
+1. 获取攻击者等级、攻击力、技能威力、技能属性
+2. 获取防御者防御力、防御者属性
+3. 计算基础伤害 = floor( ((2*Lv/5 + 2) * 威力 * 攻击 / 防御 / 50) + 2 )
+4. 获取元素克制倍率
+5. 计算最终伤害 = floor(基础伤害 * 倍率)，保底1点
+6. 扣减HP，显示伤害计算过程
+
+【battle函数】
+调用 oneRoundPlayer 和 oneRoundAI 交替执行回合
+- 玩家回合：选择技能 → useSkill → takeDamageFrom
+- AI回合：随机选择技能 → useSkill → takeDamageFrom
+- AI能量耗尽时跳过行动

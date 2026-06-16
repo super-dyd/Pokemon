@@ -7,7 +7,8 @@ using namespace std;
 bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
 {
     cout << "----------------------------------------" << endl;
-    cout << atk.getName() << " Lv" << atk.getLevel() << "   HP：" << atk.getHpBar() << endl;
+    cout << atk.getName() << " Lv" << atk.getLevel() << "   HP：" << atk.getHpBar() 
+         << "  能量：" << atk.getEnergy() << "/" << atk.getMaxEnergy() << endl;
     cout << def.getName() << " Lv" << def.getLevel() << "   HP：" << def.getHpBar() << endl;
     cout << "----------------------------------------" << endl;
     
@@ -38,24 +39,14 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
         }
     }
     
-    Skill* skill = atk.getSkill(x - 1);
+    int skillIdx = x - 1;
     
-    int damage = skill->getDamage();
-    int hpBefore = def.getHp();
-    def.takeDamage(damage);
-    int actualDamage = hpBefore - def.getHp();
-    
-    cout << atk.getName() << " 使用了 " << skill->getName();
-    
-    if (damage == 0)
+    if (!atk.useSkill(skillIdx))
     {
-        cout << "！" << endl;
+        return false;
     }
-    else
-    {
-        cout << " 攻击了 " << def.getName() << endl;
-        cout << "造成了 " << actualDamage << " 点伤害！" << endl;
-    }
+    
+    def.takeDamageFrom(&atk, skillIdx);
     
     return def.isDead();
 }
@@ -63,24 +54,21 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
 bool oneRoundAI(Pokemon& atk, Pokemon& def)
 {
     int x = rand() % 4;
-    Skill* skill = atk.getSkill(x);
+    int attempts = 0;
     
-    int damage = skill->getDamage();
-    int hpBefore = def.getHp();
-    def.takeDamage(damage);
-    int actualDamage = hpBefore - def.getHp();
-    
-    cout << atk.getName() << " 使用了 " << skill->getName();
-    
-    if (damage == 0)
+    while (!atk.useSkill(x) && attempts < 10)
     {
-        cout << "！" << endl;
+        x = rand() % 4;
+        attempts++;
     }
-    else
+    
+    if (attempts >= 10)
     {
-        cout << " 攻击了 " << def.getName() << endl;
-        cout << "造成了 " << actualDamage << " 点伤害！" << endl;
+        cout << " " << atk.getName() << " 能量耗尽，无法行动！" << endl;
+        return false;
     }
+    
+    def.takeDamageFrom(&atk, x);
     
     return def.isDead();
 }
@@ -88,6 +76,9 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
 void battle(Pokemon& player, Pokemon& ai)
 {
     cout << "===== 对战开始 =====" << endl;
+    cout << "【你的宝可梦】" << player.getName() << " (" << player.getElement() << "属性)" << endl;
+    cout << "【敌方宝可梦】" << ai.getName() << " (" << ai.getElement() << "属性)" << endl;
+    cout << endl;
 
     while (!player.isDead() && !ai.isDead())
     {
@@ -96,7 +87,7 @@ void battle(Pokemon& player, Pokemon& ai)
         if (oneRoundAI(ai, player)) break;
     }
 
-    cout << "===== 对战结束 =====" << endl;
+    cout << endl << "===== 对战结束 =====" << endl;
     if (player.isDead())
     {
         cout << player.getName() << " 倒下了！" << endl;
