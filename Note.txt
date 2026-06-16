@@ -14,7 +14,11 @@ attack     - 攻击力 (int)
 speed      - 速度 (int)
 element    - 属性名称 (string: "电" "火" "水" "普通" "金" "木" "土")
 elementId  - 属性编号 (int: 见Element类)
-favor      - 好感度 (int)
+favorability - 好感度 (int: 0~10)
+triggered    - 是否已触发过 (bool)
+likedGift    - 喜好的礼物名称 (string)
+giftReply    - 满好感回礼名称 (string)
+giftReplyDesc - 满好感回礼效果描述 (string)
 
 【基础属性】
 baseMaxEne - 基础能量上限
@@ -46,7 +50,9 @@ getHp()                getMaxHp()
 getEnergy()            getMaxEnergy()
 getDefense()           getAttack()
 getSpeed()             getElement()
-getElementId()         getFavor()
+getElementId()         getFavorability()
+isTriggered()          getLikedGift()
+getGiftReply()         getGiftReplyDesc()
 
 getEffectiveAttack()   getEffectiveDefense()
 getEffectiveSpeed()    getEffectiveMaxHp()
@@ -63,7 +69,9 @@ setMaxEnergy(maxEnergy) setDefense(defense)
 setAttack(attack)      setSpeed(speed)
 setElement(element)    setElementId(id)
 setSkill(index, skill)
-setFavor(val)          addFavor(delta)
+setFavorability(val)   addFavorability(delta)
+setTriggered(val)      setLikedGift(gift)
+setGiftReply(reply, desc)
 
 【Buff操作】
 addAttackBuff(val)     addDefenseBuff(val)
@@ -84,6 +92,14 @@ isDead()               - 是否死亡
 displayInfo()          - 显示详细信息
 displaySkills()        - 显示技能列表
 getHpBar()             - 获取ASCII血条字符串
+
+【好感度系统】
+好感度范围：0~10
+- setFavorability(val)  - 设置好感度，自动限界
+- addFavorability(delta) - 增减好感度，自动限界
+- isTriggered() / setTriggered(val) - 触发状态管理
+- setLikedGift(gift) - 设置喜好礼物
+- setGiftReply(reply, desc) - 设置满好感回礼
 
 【静态方法】
 initDefaultSkills()    - 初始化默认技能(跳个舞/讲笑话/微笑/发呆)

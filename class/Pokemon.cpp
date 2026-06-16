@@ -25,7 +25,11 @@ Pokemon::Pokemon()
     element = "Normal";
     elementId = NORMAL;
     
-    favor = 0;
+    favorability = 0;
+    triggered = false;
+    likedGift = "";
+    giftReply = "";
+    giftReplyDesc = "";
     
     attackBuff = 0;
     defenseBuff = 0;
@@ -54,7 +58,11 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     this->element = element;
     this->elementId = NORMAL;
     
-    favor = 0;
+    this->favorability = 0;
+    this->triggered = false;
+    this->likedGift = "";
+    this->giftReply = "";
+    this->giftReplyDesc = "";
     
     attackBuff = 0;
     defenseBuff = 0;
@@ -146,9 +154,29 @@ int Pokemon::getElementId() const
     return elementId;
 }
 
-int Pokemon::getFavor() const
+int Pokemon::getFavorability() const
 {
-    return favor;
+    return favorability;
+}
+
+bool Pokemon::isTriggered() const
+{
+    return triggered;
+}
+
+string Pokemon::getLikedGift() const
+{
+    return likedGift;
+}
+
+string Pokemon::getGiftReply() const
+{
+    return giftReply;
+}
+
+string Pokemon::getGiftReplyDesc() const
+{
+    return giftReplyDesc;
 }
 
 int Pokemon::getEffectiveAttack() const
@@ -243,14 +271,34 @@ void Pokemon::setElementId(int id)
     this->elementId = id;
 }
 
-void Pokemon::setFavor(int val)
+void Pokemon::setFavorability(int val)
 {
-    this->favor = val;
+    favorability = val;
+    if (favorability < 0) favorability = 0;
+    if (favorability > 10) favorability = 10;
 }
 
-void Pokemon::addFavor(int delta)
+void Pokemon::addFavorability(int delta)
 {
-    this->favor += delta;
+    favorability += delta;
+    if (favorability < 0) favorability = 0;
+    if (favorability > 10) favorability = 10;
+}
+
+void Pokemon::setTriggered(bool val)
+{
+    triggered = val;
+}
+
+void Pokemon::setLikedGift(const string& gift)
+{
+    likedGift = gift;
+}
+
+void Pokemon::setGiftReply(const string& reply, const string& desc)
+{
+    giftReply = reply;
+    giftReplyDesc = desc;
 }
 
 void Pokemon::addAttackBuff(int value)
@@ -407,7 +455,7 @@ void Pokemon::displayInfo() const
     cout << "===== " << name << " =====" << endl;
     levelSys.showExpBar();
     cout << "属性: " << element << endl;
-    cout << "好感度: " << favor << endl;
+    cout << "好感度: " << favorability << endl;
     cout << "生命值: " << hp << "/" << getEffectiveMaxHp() << endl;
     cout << "能量值: " << energy << "/" << maxEnergy << endl;
     cout << "攻击力: " << attack;

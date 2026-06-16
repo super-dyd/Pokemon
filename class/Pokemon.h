@@ -23,7 +23,11 @@ private:
     string element;
     int elementId;
     
-    int favor;
+    int favorability;
+    bool triggered;
+    string likedGift;
+    string giftReply;
+    string giftReplyDesc;
     
     int baseMaxEne;
     int baseHp;
@@ -59,7 +63,11 @@ public:
     string getElement() const;
     int getElementId() const;
     
-    int getFavor() const;
+    int getFavorability() const;
+    bool isTriggered() const;
+    string getLikedGift() const;
+    string getGiftReply() const;
+    string getGiftReplyDesc() const;
     
     int getEffectiveAttack() const;
     int getEffectiveDefense() const;
@@ -84,8 +92,11 @@ public:
     void setElement(string element);
     void setElementId(int id);
     
-    void setFavor(int val);
-    void addFavor(int delta);
+    void setFavorability(int val);
+    void addFavorability(int delta);
+    void setTriggered(bool val);
+    void setLikedGift(const string& gift);
+    void setGiftReply(const string& reply, const string& desc);
     
     void setSkill(int index, Skill* skill);
     

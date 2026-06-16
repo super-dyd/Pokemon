@@ -1,4 +1,5 @@
 #include "all_h.h"
+#include "functions/Dialogue.h"
 #include <cstdlib>
 #include <ctime>
 #include <string>
@@ -11,7 +12,7 @@ int main()
 
     Pokemon::initDefaultSkills();
 
-    // ==================== 真实对战测试 ====================
+    // ==================== 玩家宝可梦 ====================
     Pokemon myPoke("皮卡丘", 10, 150, 80, 50, 5, 25, "电");
     myPoke.setElementId(ELECTRIC);
     myPoke.setSkill(0, new Skill("电击", 35, "电", ELECTRIC, 0, 8));
@@ -19,21 +20,31 @@ int main()
     myPoke.setSkill(2, new Skill("十万伏特", 50, "电", ELECTRIC, 0, 15));
     myPoke.setSkill(3, new Skill("打雷", 60, "电", ELECTRIC, 0, 20));
 
-    Pokemon aiPoke("杰尼龟", 10, 150, 90, 35, 8, 18, "水");
-    aiPoke.setElementId(WATER);
-    aiPoke.setSkill(0, new Skill("水枪", 30, "水", WATER, 0, 6));
-    aiPoke.setSkill(1, new Skill("撞击", 25, "普通", NORMAL, 0, 4));
-    aiPoke.setSkill(2, new Skill("泡沫光线", 40, "水", WATER, 0, 10));
-    aiPoke.setSkill(3, new Skill("水炮", 55, "水", WATER, 0, 18));
+    // ==================== 对话系统测试 ====================
+    // 创建敌方宝可梦（使用 Dialogue.cpp 中已有的名字）
+    Pokemon enemy("钢甲卫", 10, 120, 100, 60, 30, 10, "金");
+    enemy.setElementId(GOLD);
+    enemy.setSkill(0, new Skill("铁壁冲击", 40, "金", GOLD, 0, 10));
+    enemy.setSkill(1, new Skill("金属爪", 35, "金", GOLD, 0, 8));
+    enemy.setSkill(2, new Skill("防御姿态", 0, "普通", NORMAL, 0, 0));
+    enemy.setSkill(3, new Skill("重击", 50, "金", GOLD, 0, 15));
 
-    cout << "===== 对战前准备 =====" << endl;
+    // 设置好感度系统参数
+    enemy.setLikedGift("磨刀石");  // 钢甲卫喜欢的礼物
+    enemy.setGiftReply("百年护甲碎片", "永久防御+3");  // 满好感回礼
+
+    cout << "===== 对话系统测试 =====" << endl;
     cout << "你的宝可梦：" << endl;
     myPoke.displayInfo();
-    cout << endl << "敌方宝可梦：" << endl;
-    aiPoke.displayInfo();
     cout << endl;
 
-    battle(myPoke, aiPoke);
+    // 触发对话流程
+    bool success = dialogue(myPoke, enemy);
+
+    if (success)
+        cout << "\n[测试结果] 攻略成功！" << endl;
+    else
+        cout << "\n[测试结果] 攻略失败，进入战斗！" << endl;
 
     // ====================================================
 
