@@ -7,7 +7,6 @@
 #include "class/Player.h"
 #include "class/Pokemon.h"
 #include "class/Skill.h"
-#include "class/Tile.h"
 #include "class/level.h"
 #include "functions/F_all.h"
 

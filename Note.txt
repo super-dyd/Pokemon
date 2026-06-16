@@ -162,17 +162,23 @@ getHeight()     - 获取高度(静态)
                 Player 类速查
 ========================================
 
+【核心设计思想】
+玩家行走采用"坐标前缀和"机制：
+- preX[]、preY[] 数组存储每一步的绝对坐标（不是增量）
+- index 代表累计走了多少步（路径索引）
+- 真实坐标 = 起点坐标 + 对应索引的前缀和
+
 【成员变量】
 curX, curY      - 当前坐标
 startX, startY  - 起点坐标
-index           - 路径索引(初始-1)
+index           - 路径索引(初始0，表示第一步)
 
 【静态常量】
-MAX_STEPS = 30 - 最大步数
+MAX_STEPS = 135 - 最大步数(地图通道总数)
 
 【静态数组】
-preX[MAX_STEPS] - X方向前缀和(相对起点偏移)
-preY[MAX_STEPS] - Y方向前缀和(相对起点偏移)
+preX[MAX_STEPS] - X方向路径坐标数组(存储每一步的X坐标)
+preY[MAX_STEPS] - Y方向路径坐标数组(存储每一步的Y坐标)
 
 【构造函数】
 Player(x=0, y=0) - 默认起点(0,0)
@@ -182,6 +188,20 @@ getX()          - 返回当前X坐标
 getY()          - 返回当前Y坐标
 move(step)      - 移动step步
                  index += step
+                 若 index >= MAX_STEPS，则 index = MAX_STEPS - 1（终点锁定）
                  curX = startX + preX[index]
                  curY = startY + preY[index]
 isFinished()    - 是否到达终点(index >= MAX_STEPS-1)
+
+【路径设计示例】
+假设路径为：(0,0)→(1,0)→(2,0)→(2,1)→(2,2)
+preX = {0, 1, 2, 2, 2}
+preY = {0, 0, 0, 1, 2}
+- index=0: 坐标=(0,0)  第一步位置
+- index=1: 坐标=(1,0)  第二步位置
+- index=2: 坐标=(2,0)  第三步位置
+- ...以此类推
+
+【终点锁定机制】
+到达终点后，即使骰子点数超出，玩家位置仍停在终点(6,9)，
+index 不会超过 MAX_STEPS - 1，确保玩家不会走出地图边界。

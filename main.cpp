@@ -8,7 +8,7 @@ using namespace std;
 int main()
 {
     srand((unsigned)time(NULL));
-
+/*
     Pokemon::initDefaultSkills();
 
     // ==================== 等级提升测试 ====================
@@ -54,7 +54,7 @@ int main()
     cout << endl;
 
     battle(myPoke, aiPoke);
-
+*/
     cout << endl << "===== 继续游戏 =====" << endl;
     // ====================================================
 

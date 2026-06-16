@@ -7,8 +7,8 @@ using namespace std;
 class Map
 {
 private:
-    static const int WIDTH = 12;
-    static const int HEIGHT = 5;
+    static const int WIDTH = 15;
+    static const int HEIGHT = 16;
     static int grid[HEIGHT][WIDTH];
 
 public:

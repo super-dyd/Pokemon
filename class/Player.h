@@ -9,7 +9,7 @@ private:
     int startX;
     int startY;
     int index;
-    static const int MAX_STEPS = 30;
+    static const int MAX_STEPS = 135;
     static int preX[MAX_STEPS];
     static int preY[MAX_STEPS];
 
