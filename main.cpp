@@ -55,7 +55,57 @@ int main()
 
     battle(myPoke, aiPoke);
 */
-    cout << endl << "===== 继续游戏 =====" << endl;
+
+    // ==================== 元素系统与好感度测试 ====================
+    Pokemon::initDefaultSkills();
+    cout << "===== 元素系统与好感度测试 =====" << endl << endl;
+
+    Pokemon firePoke("小火龙", 5, 50, 100, 20, 10, 15, "火");
+    firePoke.setElementId(FIRE);
+    firePoke.setFavor(50);
+
+    Pokemon waterPoke("杰尼龟", 5, 50, 120, 15, 15, 12, "水");
+    waterPoke.setElementId(WATER);
+    waterPoke.setFavor(30);
+
+    Pokemon goldPoke("皮卡丘", 5, 50, 90, 25, 8, 20, "电");
+    goldPoke.setElementId(ELECTRIC);
+    goldPoke.setFavor(70);
+
+    cout << "【小火龙】信息：" << endl;
+    firePoke.displayInfo();
+    cout << "元素编号: " << firePoke.getElementId() << endl << endl;
+
+    cout << "【杰尼龟】信息：" << endl;
+    waterPoke.displayInfo();
+    cout << "元素编号: " << waterPoke.getElementId() << endl << endl;
+
+    cout << "【皮卡丘】信息：" << endl;
+    goldPoke.displayInfo();
+    cout << "元素编号: " << goldPoke.getElementId() << endl << endl;
+
+    cout << "===== 元素克制倍率测试 =====" << endl;
+    cout << "火(3)攻击水(2): 倍率 = " << getEleRate(FIRE, WATER) << " (期望: 0.8)" << endl;
+    cout << "水(2)攻击火(3): 倍率 = " << getEleRate(WATER, FIRE) << " (期望: 1.2)" << endl;
+    cout << "金(0)攻击木(1): 倍率 = " << getEleRate(GOLD, WOOD) << " (期望: 1.2)" << endl;
+    cout << "电(5)攻击金(0): 倍率 = " << getEleRate(ELECTRIC, GOLD) << " (期望: 1.2)" << endl;
+    cout << "土(4)攻击电(5): 倍率 = " << getEleRate(EARTH, ELECTRIC) << " (期望: 1.2)" << endl;
+    cout << "同属性(火攻击火): 倍率 = " << getEleRate(FIRE, FIRE) << " (期望: 1.0)" << endl;
+    cout << endl;
+
+    cout << "===== 好感度操作测试 =====" << endl;
+    cout << "小火龙初始好感度: " << firePoke.getFavor() << endl;
+    firePoke.addFavor(20);
+    cout << "小火龙增加20好感度: " << firePoke.getFavor() << endl;
+    firePoke.addFavor(-10);
+    cout << "小火龙减少10好感度: " << firePoke.getFavor() << endl;
+    firePoke.setFavor(100);
+    cout << "小火龙设置好感度为100: " << firePoke.getFavor() << endl;
+    cout << endl;
+
+    cout << "===== 测试完成 =====" << endl << endl;
+
+    cout << "===== 继续游戏 =====" << endl;
     // ====================================================
 
     Map map;

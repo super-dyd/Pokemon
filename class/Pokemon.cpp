@@ -1,5 +1,6 @@
 #include "Pokemon.h"
 #include <iostream>
+#include "Element.h"
 
 Skill* Pokemon::defaultSkills[4];
 
@@ -21,6 +22,9 @@ Pokemon::Pokemon()
     baseDef = 5;
     baseSpeed = 8;
     element = "Normal";
+    elementId = GOLD;
+    
+    favor = 0;
     
     attackBuff = 0;
     defenseBuff = 0;
@@ -47,6 +51,9 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     this->baseDef = baseDef;
     this->baseSpeed = baseSpeed;
     this->element = element;
+    this->elementId = GOLD;
+    
+    favor = 0;
     
     attackBuff = 0;
     defenseBuff = 0;
@@ -131,6 +138,16 @@ int Pokemon::getSpeed() const
 string Pokemon::getElement() const
 {
     return element;
+}
+
+int Pokemon::getElementId() const
+{
+    return elementId;
+}
+
+int Pokemon::getFavor() const
+{
+    return favor;
 }
 
 int Pokemon::getEffectiveAttack() const
@@ -218,6 +235,21 @@ void Pokemon::setSpeed(int speed)
 void Pokemon::setElement(string element)
 {
     this->element = element;
+}
+
+void Pokemon::setElementId(int id)
+{
+    this->elementId = id;
+}
+
+void Pokemon::setFavor(int val)
+{
+    this->favor = val;
+}
+
+void Pokemon::addFavor(int delta)
+{
+    this->favor += delta;
 }
 
 void Pokemon::addAttackBuff(int value)
@@ -311,6 +343,7 @@ void Pokemon::displayInfo() const
     cout << "===== " << name << " =====" << endl;
     levelSys.showExpBar();
     cout << "属性: " << element << endl;
+    cout << "好感度: " << favor << endl;
     cout << "生命值: " << hp << "/" << getEffectiveMaxHp() << endl;
     cout << "能量值: " << energy << "/" << maxEnergy << endl;
     cout << "攻击力: " << attack;

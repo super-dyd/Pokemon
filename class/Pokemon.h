@@ -4,6 +4,7 @@
 #include <string>
 #include "Skill.h"
 #include "level.h"
+#include "Element.h"
 
 using namespace std;
 
@@ -20,6 +21,9 @@ private:
     int attack;
     int speed;
     string element;
+    int elementId;
+    
+    int favor;
     
     int baseMaxEne;
     int baseHp;
@@ -53,6 +57,9 @@ public:
     int getAttack() const;
     int getSpeed() const;
     string getElement() const;
+    int getElementId() const;
+    
+    int getFavor() const;
     
     int getEffectiveAttack() const;
     int getEffectiveDefense() const;
@@ -75,6 +82,10 @@ public:
     void setAttack(int attack);
     void setSpeed(int speed);
     void setElement(string element);
+    void setElementId(int id);
+    
+    void setFavor(int val);
+    void addFavor(int delta);
     
     void setSkill(int index, Skill* skill);
     
