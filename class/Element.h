@@ -11,7 +11,9 @@ enum EleType
     WATER   = 3,
     FIRE    = 4,
     EARTH   = 5,
-    ELECTRIC= 6
+    ELECTRIC= 6,
+    DARK    = 7,
+    CHAOS   = 8
 };
 
 double getEleRate(int atkEle, int defEle);

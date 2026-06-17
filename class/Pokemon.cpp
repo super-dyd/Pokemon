@@ -36,6 +36,11 @@ Pokemon::Pokemon()
     speedBuff = 0;
     maxHpBuff = 0;
     
+    damageBoost = 0;
+    damageBoostLeft = 0;
+    shieldReduction = 0;
+    shieldLeft = 0;
+    
     refreshAllAttributes();
     hp = maxHp;
     energy = maxEnergy;
@@ -68,6 +73,11 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     defenseBuff = 0;
     speedBuff = 0;
     maxHpBuff = 0;
+    
+    damageBoost = 0;
+    damageBoostLeft = 0;
+    shieldReduction = 0;
+    shieldLeft = 0;
     
     refreshAllAttributes();
     hp = maxHp;
@@ -327,9 +337,99 @@ void Pokemon::resetAllBuffs()
     defenseBuff = 0;
     speedBuff = 0;
     maxHpBuff = 0;
+    damageBoost = 0;
+    damageBoostLeft = 0;
+    shieldReduction = 0;
+    shieldLeft = 0;
 }
 
-// ===================== 技能释放（能量消耗）====================
+// ==================== 比例Buff系统实现 ====================
+
+int Pokemon::getDamageBoost() const
+{
+    return damageBoost;
+}
+
+int Pokemon::getDamageBoostLeft() const
+{
+    return damageBoostLeft;
+}
+
+int Pokemon::getShieldReduction() const
+{
+    return shieldReduction;
+}
+
+int Pokemon::getShieldLeft() const
+{
+    return shieldLeft;
+}
+
+void Pokemon::setDamageBoost(int value)
+{
+    damageBoost = value;
+}
+
+void Pokemon::addDamageBoost(int value)
+{
+    damageBoost += value;
+    if (damageBoost < 0) damageBoost = 0;
+    if (damageBoost > 200) damageBoost = 200;  // 增伤上限200%
+}
+
+void Pokemon::setShieldReduction(int value)
+{
+    shieldReduction = value;
+    if (shieldReduction > 100) shieldReduction = 100;  // 减免上限100%
+}
+
+void Pokemon::clearDamageBoost()
+{
+    damageBoost = 0;
+    damageBoostLeft = 0;
+}
+
+void Pokemon::clearShield()
+{
+    shieldReduction = 0;
+    shieldLeft = 0;
+}
+
+// 龙威效果：清除所有百分比buff（增伤、护盾）
+void Pokemon::clearAllPercentageBuffs()
+{
+    clearDamageBoost();
+    clearShield();
+    cout << " " << name << " 的增益效果被清除了！" << endl;
+}
+
+// 回合开始：减少buff回合、触发效果
+void Pokemon::onRoundStart()
+{
+    // 增伤buff回合减少
+    if (damageBoostLeft > 0)
+    {
+        damageBoostLeft--;
+        if (damageBoostLeft == 0)
+        {
+            damageBoost = 0;
+            cout << " " << name << " 的增伤效果消失了。" << endl;
+        }
+    }
+    
+    // 护盾buff回合减少
+    if (shieldLeft > 0)
+    {
+        shieldLeft--;
+        if (shieldLeft == 0)
+        {
+            shieldReduction = 0;
+            cout << " " << name << " 的护盾消失了。" << endl;
+        }
+    }
+}
+
+// ===================== 技能释放（能量消耗+Buff效果）====================
 bool Pokemon::useSkill(int idx)
 {
     Skill* sk = getSkill(idx);
@@ -351,10 +451,39 @@ bool Pokemon::useSkill(int idx)
     energy -= sk->getEnergyCost();
     cout << " " << name << " 发动了【" << sk->getName() << "】！消耗 "
          << sk->getEnergyCost() << " 点能量，剩余 " << energy << " 点。" << endl;
+
+    // 处理Buff效果（根据buffType）
+    int buffType = sk->getBuffType();
+    int buffDuration = sk->getDuration();
+    
+    switch (buffType)
+    {
+        case 1:  // 增伤buff（如力量增幅：下回合增伤50%）
+            addDamageBoost(50);
+            damageBoostLeft = buffDuration;
+            cout << " → 获得增伤效果！下回合伤害+" << 50 << "%" << endl;
+            break;
+            
+        case 3:  // 护盾buff（如防御罩：本回合减免70%伤害）
+            setShieldReduction(70);
+            shieldLeft = buffDuration;
+            cout << " → 获得护盾效果！本回合伤害减免" << 70 << "%" << endl;
+            break;
+            
+        case 4:  // 能量回复（如能量回复：回复5能量）
+            restoreEnergy(5);
+            cout << " → 恢复了5点能量！（当前能量: " << energy << "/" << maxEnergy << "）" << endl;
+            break;
+            
+        default:
+            // 无特殊buff效果
+            break;
+    }
+
     return true;
 }
 
-// ===================== 伤害计算（新公式）====================
+// ===================== 伤害计算（新公式，含比例Buff）====================
 void Pokemon::takeDamageFrom(Pokemon* attacker, int skillIdx)
 {
     if (!attacker) return;
@@ -375,8 +504,17 @@ void Pokemon::takeDamageFrom(Pokemon* attacker, int skillIdx)
     // 五行克制倍率
     double rate = getEleRate(atkElem, defElem);
 
-    // 最终伤害 = floor(基础伤害 * 克制倍率)，保底1点
-    int finalDmg = static_cast<int>(floor(base * rate));
+    // 攻击者增伤比例（百分比转小数）
+    int atkBoost = attacker->getDamageBoost();
+    double boostMultiplier = 1.0 + atkBoost / 100.0;
+
+    // 防御者护盾减免比例（百分比转小数）
+    int defShield = this->getShieldReduction();
+    double shieldMultiplier = 1.0 - defShield / 100.0;
+
+    // 最终伤害 = floor(基础伤害 * 克制倍率 * 增伤 * 护盾减免)，保底1点
+    double finalDmgDouble = base * rate * boostMultiplier * shieldMultiplier;
+    int finalDmg = static_cast<int>(floor(finalDmgDouble));
     if (finalDmg < 1) finalDmg = 1;
 
     // 扣血（触发HP保底，不低于0）
@@ -385,9 +523,17 @@ void Pokemon::takeDamageFrom(Pokemon* attacker, int skillIdx)
 
     cout << " === 伤害计算 ===" << endl;
     cout << " 基础伤害 = " << base
-         << " 五行倍率 = " << rate
-         << " (" << elemToStr(atkElem) << " vs " << elemToStr(defElem) << ")"
-         << " 最终伤害 = " << finalDmg << endl;
+         << " 克制倍率 = " << rate
+         << " (" << elemToStr(atkElem) << " vs " << elemToStr(defElem) << ")" << endl;
+    
+    if (atkBoost > 0)
+        cout << " 攻击方增伤: +" << atkBoost << "%";
+    if (defShield > 0)
+        cout << " 防御方护盾: -" << defShield << "%";
+    if (atkBoost > 0 || defShield > 0)
+        cout << endl;
+    
+    cout << " 最终伤害 = " << finalDmg << endl;
     cout << " " << this->name << " 受到 " << finalDmg << " 点伤害！"
          << "（剩余HP: " << this->hp << "/" << this->maxHp << "）" << endl;
 }

@@ -33,6 +33,12 @@ defenseBuff  - 防御Buff
 speedBuff    - 速度Buff
 maxHpBuff    - 最大生命Buff
 
+【比例Buff系统】
+damageBoost     - 增伤比例（百分比，如50表示+50%）
+damageBoostLeft - 增伤剩余回合
+shieldReduction - 护盾减免比例（百分比，如70表示-70%）
+shieldLeft      - 护盾剩余回合
+
 【技能数组】
 skills[4]    - 4个技能槽，默认填充发呆技能
 static Skill* defaultSkills[4] - 默认技能模板
@@ -60,6 +66,9 @@ getEffectiveSpeed()    getEffectiveMaxHp()
 getAttackBuff()        getDefenseBuff()
 getSpeedBuff()         getMaxHpBuff()
 
+getDamageBoost()       getDamageBoostLeft()
+getShieldReduction()   getShieldLeft()
+
 getSkill(index)        - 获取技能(0-3)
 
 【设置方法】
@@ -76,12 +85,21 @@ setGiftReply(reply, desc)
 【Buff操作】
 addAttackBuff(val)     addDefenseBuff(val)
 addSpeedBuff(val)      addMaxHpBuff(val)
-resetAllBuffs()        - 重置所有Buff
+resetAllBuffs()        - 重置所有Buff（含比例Buff）
+
+【比例Buff操作】
+setDamageBoost(val)    - 设置增伤比例
+addDamageBoost(val)    - 增加增伤比例（上限200%）
+setShieldReduction(val)- 设置护盾减免（上限100%）
+clearDamageBoost()     - 清除增伤Buff
+clearShield()          - 清除护盾Buff
+clearAllPercentageBuffs() - 清除所有比例Buff（龙威效果）
+onRoundStart()         - 回合开始：减少Buff回合、触发效果
 
 【战斗方法】
 takeDamage(damage)     - 受到固定伤害(旧方法)
-takeDamageFrom(attacker, skillIdx) - 新伤害公式计算
-useSkill(idx)          - 尝试释放技能(能量消耗检测)
+takeDamageFrom(attacker, skillIdx) - 含比例Buff的新伤害公式计算
+useSkill(idx)          - 释放技能(能量消耗+Buff效果)
 heal(amount)           - 恢复生命
 useEnergy(amount)      - 使用能量
 restoreEnergy(amount)  - 恢复能量
@@ -110,22 +128,33 @@ Pokemon(name, initLv, baseEne, baseHp, baseAtk, baseDef, baseSpeed, element)
 
 【新伤害公式】
 基础伤害 = floor( ((2*Lv/5 + 2) * 威力 * 攻击 / 防御 / 50) + 2 )
-最终伤害 = floor(基础伤害 * 元素克制倍率)，保底1点
+最终伤害 = floor(基础伤害 * 元素克制倍率 * (1+增伤比例%) * (1-护盾减免%))
+- 攻击者增伤：增伤比例（如50表示+50%），通过getDamageBoost()获取
+- 防御者护盾：护盾减免（如70表示-70%），通过getShieldReduction()获取
+- 保底：最终伤害最低为1点
 
 ========================================
               Skill 类速查
 ========================================
 
 【成员变量】
-skillName  - 技能名称 (string)
-power      - 技能威力 (int)
-element    - 属性名称 (string)
-elemType   - 属性编号 (int: 见Element类)
-costSp     - SP消耗 (int)
-energyCost - 能量消耗 (int)
+skillName    - 技能名称 (string)
+power        - 技能威力 (int)
+element      - 属性名称 (string)
+elemType     - 属性编号 (int: 见Element类)
+costSp       - SP消耗 (int)
+energyCost   - 能量消耗 (int)
+description  - 技能描述 (string)
+buffType     - Buff类型 (int)
+duration     - Buff持续回合 (int)
 
 【构造函数】
 Skill(name, pow, elem, elemId, spCost, eCost)
+  - 旧版：name=名称, pow=威力, elem=属性名, elemId=属性编号, spCost=SP消耗, eCost=能量消耗
+
+Skill(name, cost, elem, pow, desc, buff=0, dur=0)
+  - 新版：name=名称, cost=能量消耗, elem=属性名, pow=威力, desc=描述, buff=buff类型, dur=持续回合
+  - elem自动转换为elemType：普通→NORMAL, 金→GOLD, 木→WOOD, 水→WATER, 火→FIRE, 土→EARTH, 电→ELECTRIC, 暗→DARK, 混沌→CHAOS
 
 【获取方法】
 getName()         - 获取技能名
@@ -135,10 +164,23 @@ getElement()      - 获取属性名称
 getElemType()     - 获取属性编号
 getCost()         - 获取SP消耗
 getEnergyCost()   - 获取能量消耗
+getDescription()  - 获取技能描述
+getBuffType()     - 获取Buff类型
+getDuration()     - 获取Buff持续回合
 
 【设置方法】
-setEnergyCost(c)  - 设置能量消耗
-setElemType(e)    - 设置属性编号
+setEnergyCost(c)    - 设置能量消耗
+setElemType(e)      - 设置属性编号
+setDescription(desc)- 设置技能描述
+setBuffType(buff)   - 设置Buff类型
+setDuration(dur)    - 设置Buff持续回合
+
+【Buff类型(buffType)】
+0 - 无特殊效果
+1 - 增伤Buff（如力量增幅：下回合增伤50%）
+3 - 护盾Buff（如防御罩：本回合减免70%伤害）
+4 - 能量回复（如能量回复：回复5能量）
+6 - 敌方减益（如龙威：清除玩家所有增益）
 
 【析构函数】
 virtual ~Skill() = default
@@ -155,10 +197,15 @@ WATER    = 3  - 水
 FIRE     = 4  - 火
 EARTH    = 5  - 土
 ELECTRIC = 6  - 电
+DARK     = 7  - 暗（小Boss暗影守卫专属）
+CHAOS    = 8  - 混沌（最终Boss混沌龙专属）
 
 【元素克制规则】
-金克木  木克土  土克水  水克火  火克金
-土克电  电克金  电克水
+基础五行：金克木  木克土  土克水  水克火  火克金
+扩展克制：土克电  电克金  电克水
+暗元素：暗克木、水（1.2倍），被金、火、电克制（0.8倍）
+混沌元素：混沌克制所有基础元素（1.2倍），仅自身对自身无克制
+
 克制倍率 1.2倍，被克制 0.8倍，其余 1.0倍
 
 【函数】
@@ -784,6 +831,56 @@ Dialogue        F_all                          │
 - 防御姿态(0，普通，0)
 - 重击(50，金，15)
 
+========================================
+        skill_derived.h 技能派生类速查
+========================================
+
+【文件位置】
+class/skill_derived.h
+class/skill_derived.cpp
+
+【技能总数】21个
+
+【一、无属性辅助技能 (3个)】
+- EnergyRecover    - 能量回复: 消耗0 回复5能量 buffType=4 持续1回合
+- DefenseShield     - 防御罩: 消耗1 本回合减免70%伤害 buffType=3 持续1回合
+- PowerBoost       - 力量增幅: 消耗1 下回合增伤50% buffType=1 持续1回合
+
+【二、野生宝可梦普通技能 (5个)】
+- Slap     - 拍打: 消耗2 普通 伤害2
+- NeedleLeaf - 针叶: 消耗2 普通 伤害2
+- WaterStrike - 水击: 消耗2 普通 伤害2
+- FlyingKick  - 飞踢: 消耗2 普通 伤害2
+- BearClaw   - 熊爪: 消耗2 普通 伤害2
+
+【三、元素攻击技能 (6个)】
+- MetalClaw    - 金属爪: 消耗4 金 伤害3
+- VineWhip     - 藤鞭: 消耗4 木 伤害3
+- Flood        - 天洪: 消耗4 水 伤害3
+- FirePunch    - 火焰拳: 消耗4 火 伤害3
+- MudBomb      - 泥巴炸弹: 消耗4 土 伤害3
+- ElectroBall  - 电光球: 消耗4 电 伤害3
+
+【四、暗影守卫暗系技能 (3个)】
+- ShadowPunch  - 暗影拳: 消耗2 普通 伤害3
+- DarkWave      - 恶之波动: 消耗3 暗 伤害4
+- NightShade    - 黑夜魔影: 消耗7 暗 伤害6
+
+【五、混沌龙混沌技能 (4个)】
+- DragonBreath    - 龙息: 消耗2 普通 伤害3
+- DestructiveClaw - 毁灭爪击: 消耗5 混沌 伤害5
+- ChaosWave       - 混沌波动: 消耗7 混沌 伤害6
+- DragonMight     - 龙威: 消耗7 混沌 伤害6 清除玩家所有增益 buffType=6 持续2回合
+
+【使用示例】
+#include "all_h.h"  // 已包含skill_derived.h
+
+// 创建技能实例
+Skill* skill = new MetalClaw();
+
+// 设置给宝可梦
+pokemon->setSkill(0, new PowerBoost());
+
 【开发注意事项】
 1. 所有头文件通过all_h.h统一引用
 2. 新增宝可梦需同时设置elementId（否则默认NORMAL）
@@ -792,3 +889,6 @@ Dialogue        F_all                          │
 5. 地图坐标注意：方法参数(x,y)，数组存储[y][x]
 6. 技能数组索引0-3，空槽自动填充默认技能
 7. 好感度范围0~10，setFavorability和addFavorability自动限界
+8. 回合开始时调用onRoundStart()减少Buff回合
+9. 龙威效果使用clearAllPercentageBuffs()清除所有比例Buff
+10. 新增技能派生类需在skill_derived.h声明+skill_derived.cpp实现

@@ -40,6 +40,12 @@ private:
     int speedBuff;
     int maxHpBuff;
     
+    // === 比例Buff系统 ===
+    int damageBoost;      // 增伤比例（百分比，如50表示+50%）
+    int damageBoostLeft;   // 增伤剩余回合
+    int shieldReduction;   // 护盾减免比例（百分比，如70表示-70%）
+    int shieldLeft;        // 护盾剩余回合
+    
     Skill* skills[4];
     static Skill* defaultSkills[4];
 
@@ -106,6 +112,22 @@ public:
     void addMaxHpBuff(int value);
     
     void resetAllBuffs();
+
+    // ==================== 比例Buff系统 ====================
+    int getDamageBoost() const;
+    int getDamageBoostLeft() const;
+    int getShieldReduction() const;
+    int getShieldLeft() const;
+    
+    void setDamageBoost(int value);
+    void addDamageBoost(int value);
+    void setShieldReduction(int value);
+    
+    void clearDamageBoost();
+    void clearShield();
+    void clearAllPercentageBuffs();  // 龙威效果：清除所有百分比buff
+    
+    void onRoundStart();  // 回合开始：减少buff回合、触发效果
 
     // ==================== 技能释放 ====================
     bool useSkill(int idx);
