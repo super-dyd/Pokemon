@@ -49,6 +49,8 @@ Pokemon::Pokemon()
     {
         skills[i] = defaultSkills[i];
     }
+    
+    energyRecoverSkill = new Skill("能量回复", 0, "-", 0, "回复5点能量", 4, 1);
 }
 
 Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAtk, int baseDef, int baseSpeed, string element)
@@ -87,6 +89,8 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     {
         skills[i] = defaultSkills[i];
     }
+    
+    energyRecoverSkill = new Skill("能量回复", 0, "-", 0, "回复5点能量", 4, 1);
 }
 
 void Pokemon::refreshAllAttributes()
@@ -404,6 +408,8 @@ void Pokemon::clearAllPercentageBuffs()
 }
 
 // 回合开始：减少buff回合、触发效果
+// 力量增幅：使用后持续2回合（当前+下回合），2次onRoundStart后清除
+// 防御罩：使用后持续1回合（仅当前回合），1次onRoundStart后清除
 void Pokemon::onRoundStart()
 {
     // 增伤buff回合减少
@@ -415,6 +421,10 @@ void Pokemon::onRoundStart()
             damageBoost = 0;
             cout << " " << name << " 的增伤效果消失了。" << endl;
         }
+        else
+        {
+            cout << " " << name << " 增伤效果剩余 " << damageBoostLeft << " 回合。" << endl;
+        }
     }
     
     // 护盾buff回合减少
@@ -425,6 +435,10 @@ void Pokemon::onRoundStart()
         {
             shieldReduction = 0;
             cout << " " << name << " 的护盾消失了。" << endl;
+        }
+        else
+        {
+            cout << " " << name << " 护盾剩余 " << shieldLeft << " 回合。" << endl;
         }
     }
 }
@@ -458,16 +472,16 @@ bool Pokemon::useSkill(int idx)
     
     switch (buffType)
     {
-        case 1:  // 增伤buff（如力量增幅：下回合增伤50%）
+        case 1:  // 增伤buff（如力量增幅：持续2回合，包含当前回合和下回合）
             addDamageBoost(50);
             damageBoostLeft = buffDuration;
-            cout << " → 获得增伤效果！下回合伤害+" << 50 << "%" << endl;
+            cout << " → 获得增伤效果！伤害+" << 50 << "%，持续" << buffDuration << "回合" << endl;
             break;
             
-        case 3:  // 护盾buff（如防御罩：本回合减免70%伤害）
+        case 3:  // 护盾buff（如防御罩：仅当前回合有效）
             setShieldReduction(70);
             shieldLeft = buffDuration;
-            cout << " → 获得护盾效果！本回合伤害减免" << 70 << "%" << endl;
+            cout << " → 获得护盾效果！伤害减免" << 70 << "%，持续" << buffDuration << "回合" << endl;
             break;
             
         case 4:  // 能量回复（如能量回复：回复5能量）
@@ -480,6 +494,19 @@ bool Pokemon::useSkill(int idx)
             break;
     }
 
+    return true;
+}
+
+bool Pokemon::useEnergyRecover()
+{
+    if (!energyRecoverSkill) return false;
+    
+    cout << " " << name << " 发动了【" << energyRecoverSkill->getName() << "】！消耗1回合" << endl;
+    
+    int recoverAmount = 5;
+    restoreEnergy(recoverAmount);
+    cout << " → 恢复了" << recoverAmount << "点能量！（当前能量: " << energy << "/" << maxEnergy << "）" << endl;
+    
     return true;
 }
 
@@ -678,6 +705,8 @@ void Pokemon::displaySkills() const
         
         cout << endl;
     }
+    
+    cout << " 5. " << energyRecoverSkill->getName() << " (独立技能，消耗1回合，回复5能量)" << endl;
 }
 
 string Pokemon::getHpBar() const

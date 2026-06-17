@@ -18,7 +18,7 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
     int x;
     while (true)
     {
-        cout << "请输入1-4的数字：";
+        cout << "请输入1-5的数字：";
         cin >> x;
         
         if (cin.fail())
@@ -27,16 +27,22 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
             cin.ignore(1000, '\n');
             cout << "输入无效，请输入数字！" << endl;
         }
-        else if (x < 1 || x > 4)
+        else if (x < 1 || x > 5)
         {
             cin.ignore(1000, '\n');
-            cout << "输入无效，请输入1-4之间的数字！" << endl;
+            cout << "输入无效，请输入1-5之间的数字！" << endl;
         }
         else
         {
             cin.ignore(1000, '\n');
             break;
         }
+    }
+    
+    if (x == 5)
+    {
+        atk.useEnergyRecover();
+        return def.isDead();
     }
     
     int skillIdx = x - 1;
@@ -46,13 +52,23 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
         return false;
     }
     
-    def.takeDamageFrom(&atk, skillIdx);
+    if (atk.getSkill(skillIdx)->getPower() > 0)
+    {
+        def.takeDamageFrom(&atk, skillIdx);
+    }
     
     return def.isDead();
 }
 
 bool oneRoundAI(Pokemon& atk, Pokemon& def)
 {
+    if (atk.getEnergy() <= 5 && atk.getEnergy() < atk.getMaxEnergy())
+    {
+        cout << " " << atk.getName() << " 能量不足，使用能量回复！" << endl;
+        atk.useEnergyRecover();
+        return def.isDead();
+    }
+    
     int x = rand() % 4;
     int attempts = 0;
     
@@ -64,11 +80,15 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
     
     if (attempts >= 10)
     {
-        cout << " " << atk.getName() << " 能量耗尽，无法行动！" << endl;
-        return false;
+        cout << " " << atk.getName() << " 能量耗尽，使用能量回复！" << endl;
+        atk.useEnergyRecover();
+        return def.isDead();
     }
     
-    def.takeDamageFrom(&atk, x);
+    if (atk.getSkill(x)->getPower() > 0)
+    {
+        def.takeDamageFrom(&atk, x);
+    }
     
     return def.isDead();
 }
@@ -82,6 +102,9 @@ void battle(Pokemon& player, Pokemon& ai)
 
     while (!player.isDead() && !ai.isDead())
     {
+        player.onRoundStart();
+        ai.onRoundStart();
+        
         if (oneRoundPlayer(player, ai)) break;
 
         if (oneRoundAI(ai, player)) break;

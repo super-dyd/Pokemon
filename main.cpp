@@ -6,11 +6,64 @@
 
 using namespace std;
 
+// ==================== 派生技能与能量回复测试 ====================
+void testDerivedSkills()
+{
+    cout << "\n========================================" << endl;
+    cout << "    派生技能与能量回复对战测试" << endl;
+    cout << "========================================\n" << endl;
+
+    // ---- 玩家宝可梦：翠叶灵（木属性）----
+    // 等级5，基础数值：能量20, HP40, 攻击18, 防御10, 速度15
+    Pokemon player("翠叶灵", 5, 20, 40, 18, 10, 15, "木");
+    player.setElementId(WOOD);
+    // 给玩家装备4个派生类技能
+    player.setSkill(0, new VineWhip());        // 藤鞭：木属性攻击，威力3，消耗4
+    player.setSkill(1, new NeedleLeaf());      // 针叶：普通攻击，威力2，消耗2
+    player.setSkill(2, new PowerBoost());      // 力量增幅：增伤50%，消耗1
+    player.setSkill(3, new DefenseShield());   // 防御罩：减伤70%，消耗1
+
+    // ---- 敌方宝可梦：涟漪贝（水属性）----
+    // 等级5，基础数值：能量20, HP45, 攻击16, 防御12, 速度12
+    Pokemon enemy("涟漪贝", 5, 20, 45, 16, 12, 12, "水");
+    enemy.setElementId(WATER);
+    // 给敌方装备水派生类技能
+    enemy.setSkill(0, new WaterStrike());     // 水击：普通攻击，威力2，消耗2
+    enemy.setSkill(1, new Flood());           // 天洪：水属性攻击，威力3，消耗4
+    enemy.setSkill(2, new DefenseShield());   // 防御罩：减伤70%，消耗1
+    enemy.setSkill(3, new PowerBoost());      // 力量增幅：增伤50%，消耗1
+
+    cout << "【你的宝可梦】" << endl;
+    player.displayInfo();
+    cout << endl;
+    cout << "【敌方宝可梦】" << endl;
+    enemy.displayInfo();
+    cout << endl;
+
+    cout << ">>> 测试说明 <<<" << endl;
+    cout << "1. 技能1-4为派生类技能，技能5为独立能量回复" << endl;
+    cout << "2. 藤鞭(技能1)：木属性，克制水属性敌人" << endl;
+    cout << "3. 力量增幅(技能3)：下回合增伤50%" << endl;
+    cout << "4. 防御罩(技能4)：本回合减免70%伤害" << endl;
+    cout << "5. 能量回复(技能5)：消耗1回合，回复5能量" << endl;
+    cout << endl;
+
+    // 使用真实的 battle 函数进行对战
+    battle(player, enemy);
+
+    cout << "\n按回车键继续主程序..." << endl;
+    cin.ignore();
+    cin.get();
+}
+
 int main()
 {
     srand((unsigned)time(NULL));
 
     Pokemon::initDefaultSkills();
+
+    // ==================== 测试派生技能和能量回复 ====================
+    testDerivedSkills();
 
     // ==================== 玩家宝可梦 ====================
     Pokemon* myPoke = new Pokemon("皮卡丘", 10, 150, 80, 50, 5, 25, "电");

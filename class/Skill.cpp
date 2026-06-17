@@ -19,8 +19,8 @@ Skill::Skill(string name, int pow, string elem, int elemId, int spCost, int eCos
       description(""), buffType(0), duration(0) {}
 
 Skill::Skill(string name, int cost, string elem, int pow, const string& desc, int buff, int dur)
-    : skillName(name), energyCost(cost), element(elem), power(pow), description(desc), buffType(buff), duration(dur),
-      elemType(strToElemId(elem)), costSp(0) {}
+    : skillName(name), power(pow), element(elem), elemType(strToElemId(elem)), costSp(0), energyCost(cost),
+      description(desc), buffType(buff), duration(dur) {}
 
 int Skill::getDamage() const
 {

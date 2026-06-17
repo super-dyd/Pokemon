@@ -42,6 +42,7 @@ shieldLeft      - 护盾剩余回合
 【技能数组】
 skills[4]    - 4个技能槽，默认填充发呆技能
 static Skill* defaultSkills[4] - 默认技能模板
+energyRecoverSkill - 独立能量回复技能（不占技能栏，消耗1回合回复5能量）
 
 【属性成长公式】
 maxEnergy = baseMaxEne + (等级-1) * 3
@@ -100,6 +101,7 @@ onRoundStart()         - 回合开始：减少Buff回合、触发效果
 takeDamage(damage)     - 受到固定伤害(旧方法)
 takeDamageFrom(attacker, skillIdx) - 含比例Buff的新伤害公式计算
 useSkill(idx)          - 释放技能(能量消耗+Buff效果)
+useEnergyRecover()     - 使用独立能量回复技能(消耗1回合，回复5能量)
 heal(amount)           - 恢复生命
 useEnergy(amount)      - 使用能量
 restoreEnergy(amount)  - 恢复能量
@@ -177,10 +179,36 @@ setDuration(dur)    - 设置Buff持续回合
 
 【Buff类型(buffType)】
 0 - 无特殊效果
-1 - 增伤Buff（如力量增幅：下回合增伤50%）
-3 - 护盾Buff（如防御罩：本回合减免70%伤害）
+1 - 增伤Buff（如力量增幅：本回合+下回合增伤50%，共2回合）
+3 - 护盾Buff（如防御罩：仅当前回合减免70%伤害，1回合）
 4 - 能量回复（如能量回复：回复5能量）
 6 - 敌方减益（如龙威：清除玩家所有增益）
+
+【Buff持续回合机制（关键）】
+力量增幅 = 当前回合生效 + 下回合生效（共2回合）
+防御罩   = 仅当前回合生效（1回合）
+
+实现思路：
+1. 技能构造函数中设置 duration：
+   - 力量增幅 duration=2（经过2次onRoundStart后清除）
+   - 防御罩   duration=1（经过1次onRoundStart后清除）
+2. useSkill() 根据 buffType 设置 buff 数值和剩余回合：
+   - buffType=1 → addDamageBoost(50); damageBoostLeft = buffDuration
+   - buffType=3 → setShieldReduction(70); shieldLeft = buffDuration
+3. battle() 每回合开始调用 onRoundStart()：
+   - damageBoostLeft--; 当==0时清除增伤
+   - shieldLeft--;      当==0时清除护盾
+4. takeDamageFrom() 读取 buff 数值参与伤害计算：
+   - boostMultiplier = 1 + damageBoost/100
+   - shieldMultiplier = 1 - shieldReduction/100
+   - 最终伤害 = 基础 × 克制 × 增伤 × 护盾
+
+时间轴示例（力量增幅）：
+  第1回合开始: onRoundStart() → 无buff
+  第1回合操作: 使用力量增幅 → damageBoost=50, damageBoostLeft=2
+  第2回合开始: onRoundStart() → damageBoostLeft=1 (仍生效)
+  第2回合操作: 使用攻击 → 增伤50%生效
+  第3回合开始: onRoundStart() → damageBoostLeft=0,清除增伤
 
 【析构函数】
 virtual ~Skill() = default
@@ -207,6 +235,21 @@ CHAOS    = 8  - 混沌（最终Boss混沌龙专属）
 混沌元素：混沌克制所有基础元素（1.2倍），仅自身对自身无克制
 
 克制倍率 1.2倍，被克制 0.8倍，其余 1.0倍
+
+【元素克制详细表格】
+行 = 攻击者属性，列 = 防御者属性，值 = 伤害倍率
+
+     | NORMAL |  金  |  木  |  水  |  火  |  土  |  电  |  暗  | 混沌
+-----|--------|------|------|------|------|------|------|------|-----
+NORMAL|  1.0   | 1.0  | 1.0  | 1.0  | 1.0  | 1.0  | 1.0  | 1.0  | 1.0
+  金  |  1.0   | 1.0  | 1.2  | 1.0  | 0.8  | 1.0  | 1.0  | 1.0  | 1.0
+  木  |  1.0   | 1.0  | 1.0  | 1.2  | 1.0  | 1.2  | 1.0  | 1.0  | 1.0
+  水  |  1.0   | 1.0  | 0.8  | 1.0  | 1.2  | 0.8  | 0.8  | 1.0  | 1.0
+  火  |  1.0   | 1.2  | 1.0  | 0.8  | 1.0  | 1.0  | 1.0  | 1.0  | 1.0
+  土  |  1.0   | 1.0  | 0.8  | 1.2  | 1.0  | 1.0  | 1.2  | 1.0  | 1.0
+  电  |  1.0   | 1.2  | 1.0  | 1.2  | 1.0  | 0.8  | 1.0  | 1.0  | 1.0
+  暗  |  1.0   | 0.8  | 1.2  | 1.2  | 0.8  | 1.0  | 0.8  | 1.0  | 1.0
+ 混沌 |  1.2   | 1.2  | 1.2  | 1.2  | 1.2  | 1.2  | 1.2  | 1.2  | 1.0
 
 【函数】
 double getEleRate(int atkEle, int defEle)
@@ -435,9 +478,17 @@ index 不会超过 MAX_STEPS - 1，确保玩家不会走出地图边界。
 
 【battle函数】
 调用 oneRoundPlayer 和 oneRoundAI 交替执行回合
-- 玩家回合：选择技能 → useSkill → takeDamageFrom
+- 玩家回合：选择技能(1-5) → useSkill/useEnergyRecover → takeDamageFrom
 - AI回合：随机选择技能 → useSkill → takeDamageFrom
-- AI能量耗尽时跳过行动
+- AI能量不足(≤5)时自动使用能量回复
+- AI能量耗尽时使用能量回复
+
+【独立能量回复技能】
+每个宝可梦都有一个独立于4格技能栏之外的"能量回复"技能
+- 消耗：1回合（不消耗能量）
+- 效果：回复5点能量
+- 玩家选择：输入5选择该技能
+- AI逻辑：能量≤5且未回满时自动使用
 
 ========================================
            F_all.h/cpp 战斗函数系统
@@ -844,7 +895,7 @@ class/skill_derived.cpp
 【一、无属性辅助技能 (3个)】
 - EnergyRecover    - 能量回复: 消耗0 回复5能量 buffType=4 持续1回合
 - DefenseShield     - 防御罩: 消耗1 本回合减免70%伤害 buffType=3 持续1回合
-- PowerBoost       - 力量增幅: 消耗1 下回合增伤50% buffType=1 持续1回合
+- PowerBoost       - 力量增幅: 消耗1 增伤50% buffType=1 持续2回合（当前+下回合）
 
 【二、野生宝可梦普通技能 (5个)】
 - Slap     - 拍打: 消耗2 普通 伤害2

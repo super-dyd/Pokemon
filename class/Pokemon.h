@@ -48,6 +48,8 @@ private:
     
     Skill* skills[4];
     static Skill* defaultSkills[4];
+    
+    Skill* energyRecoverSkill;  // 独立能量回复技能（不占技能栏）
 
     void refreshAllAttributes();
 
@@ -131,6 +133,7 @@ public:
 
     // ==================== 技能释放 ====================
     bool useSkill(int idx);
+    bool useEnergyRecover();
 
     // ==================== 伤害计算 ====================
     void takeDamageFrom(Pokemon* attacker, int skillIdx);
