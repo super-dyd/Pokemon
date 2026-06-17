@@ -109,12 +109,15 @@ void Map::setEvent(int x, int y, BaseEvent* newEvt)
     eventGrid[y][x] = newEvt;
 }
 
-void Map::triggerEvent(int x, int y)
+void Map::triggerEvent(Player& player)
 {
+    int x = player.getX();
+    int y = player.getY();
+    
     if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
         return;
 
-    eventGrid[y][x]->Trigger();
+    eventGrid[y][x]->Trigger(player);
 }
 
 BaseEvent* Map::getEvent(int x, int y) const

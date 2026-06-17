@@ -49,29 +49,14 @@ int main()
 
     // ====================================================
 
-    // ==================== 事件系统测试 ====================
-    cout << "\n===== 事件系统测试 =====" << endl;
-
+    // ==================== 地图与事件初始化 ====================
     Map map;
 
-    cout << "测试1：触发空白格子事件" << endl;
-    map.triggerEvent(3, 3);
-
-    cout << "\n测试2：设置并触发派生事件" << endl;
-    map.setEvent(3, 3, new ItemEvt(3, 3));
-    map.setEvent(7, 8, new TalkEvt(7, 8));
-    map.setEvent(2, 13, new TeleportEvt(2, 13));
-    map.setEvent(6, 6, new EncounterEvt(6, 6, "钢甲卫"));
-    map.setEvent(10, 10, new BossEvt(10, 10, "暗影守卫"));
-
-    map.triggerEvent(3, 3);
-    map.triggerEvent(7, 8);
-    map.triggerEvent(2, 13);
-    map.triggerEvent(6, 6);
-    map.triggerEvent(10, 10);
-
-    cout << "\n[事件系统测试完成]" << endl;
-    // ====================================================
+    map.setEvent(0, 0, new ItemEvt(0, 0));
+    map.setEvent(5, 0, new TalkEvt(5, 0));
+    map.setEvent(14, 0, new TeleportEvt(14, 0));
+    map.setEvent(14, 5, new EncounterEvt(14, 5, "钢甲卫"));
+    map.setEvent(14, 10, new BossEvt(14, 10, "暗影守卫"));
 
     Dice dice;
 
@@ -107,6 +92,9 @@ int main()
             player.move(step);
 
             map.update(player.getX(), player.getY(), 1);
+
+            cout << "触发当前位置事件：" << endl;
+            map.triggerEvent(player);
 
             if (player.isFinished()) {
                 map.print();

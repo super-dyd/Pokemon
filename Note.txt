@@ -225,9 +225,11 @@ eventGrid[HEIGHT][WIDTH]    - 事件指针数组，实现事件多态
 
 示例：
   map.setEvent(5, 8, new ItemEvt(5, 8));  // 参数: x=5, y=8
-  map.triggerEvent(5, 8);                  // 参数: x=5, y=8
   
   内部访问：eventGrid[y][x] = eventGrid[8][5]  // 第8行第5列
+
+triggerEvent 参数已改为 Player&：
+  map.triggerEvent(player);  // 自动从玩家获取坐标
 
 坐标系统示意：
   y=0 →  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■    (第0行)
@@ -250,7 +252,7 @@ get()           - 返回 const int* 指针，只读遍历
 getWidth()      - 获取宽度(静态)
 getHeight()     - 获取高度(静态)
 setEvent(x, y, BaseEvent*) - 设置格子事件（多态覆盖）
-triggerEvent(x, y) - 触发格子事件
+triggerEvent(Player& player) - 触发玩家当前位置的事件
 getEvent(x, y)  - 获取格子事件指针
 
 ========================================
@@ -267,7 +269,7 @@ BaseEvent      - 事件基类
 
 【BaseEvent 基类】
 成员变量：x, y（格子坐标）
-虚函数：Trigger() - 触发事件
+虚函数：Trigger(Player& player) - 触发事件，传入玩家引用
 
 【派生类构造函数】
 ItemEvt(_x, _y)
@@ -281,25 +283,17 @@ BossEvt(_x, _y, bossName="")
 
 | 坐标(x,y) | 行y | 列x | 事件类型 | 事件名称 | 说明 |
 |-----------|-----|-----|---------|---------|------|
-| (3,3)     | 3   | 3   | ItemEvt | 道具事件 | 测试用例：map.setEvent(3, 3, new ItemEvt(3, 3)) |
-| (7,8)     | 8   | 7   | TalkEvt | 对话事件 | 测试用例：map.setEvent(7, 8, new TalkEvt(7, 8)) |
-| (2,13)    | 13  | 2   | TeleportEvt | 传送事件 | 测试用例：map.setEvent(2, 13, new TeleportEvt(2, 13)) |
-| (6,6)     | 6   | 6   | EncounterEvt | 钢甲卫 | 测试用例：map.setEvent(6, 6, new EncounterEvt(6, 6, "钢甲卫")) |
-| (10,10)   | 10  | 10  | BossEvt | 暗影守卫 | 测试用例：map.setEvent(10, 10, new BossEvt(10, 10, "暗影守卫")) |
+| (0,0)     | 0   | 0   | ItemEvt | 道具事件 | map.setEvent(0, 0, new ItemEvt(0, 0)) |
+| (5,0)     | 0   | 5   | TalkEvt | 对话事件 | map.setEvent(5, 0, new TalkEvt(5, 0)) |
+| (14,0)    | 0   | 14  | TeleportEvt | 传送事件 | map.setEvent(14, 0, new TeleportEvt(14, 0)) |
+| (14,5)    | 5   | 14  | EncounterEvt | 钢甲卫 | map.setEvent(14, 5, new EncounterEvt(14, 5, "钢甲卫")) |
+| (14,10)   | 10  | 14  | BossEvt | 暗影守卫 | map.setEvent(14, 10, new BossEvt(14, 10, "暗影守卫")) |
 
 【测试用例说明】
-测试流程：
-1. 先触发(3,3)空白事件（初始BaseEvent）
-2. 覆盖为ItemEvt后再次触发
-3. 依次触发其余4个派生事件
-
-触发顺序（代码执行顺序）：
-  map.triggerEvent(3, 3);   // 空白事件（第3行第3列）
-  map.triggerEvent(3, 3);   // ItemEvt（覆盖后）
-  map.triggerEvent(7, 8);   // TalkEvt（第8行第7列）
-  map.triggerEvent(2, 13);  // TeleportEvt（第13行第2列）
-  map.triggerEvent(6, 6);   // EncounterEvt（第6行第6列）
-  map.triggerEvent(10, 10); // BossEvt（第10行第10列）
+事件在走格子游戏中触发：
+1. 地图初始化时设置各格子事件
+2. 玩家每次掷骰子移动后，自动触发当前位置事件
+3. 触发方式：map.triggerEvent(player)
 
 【地图形状分析】
 地图为蛇形迷宫，玩家从左侧进入，右侧边缘有传送点

@@ -3,6 +3,10 @@
 
 #include <iostream>
 #include "Event.h"
+#include "Player.h"
+
+class Player;
+
 using namespace std;
 
 class Map
@@ -25,9 +29,8 @@ public:
     static int getWidth();
     static int getHeight();
     
-    // 事件管理接口
     void setEvent(int x, int y, BaseEvent* newEvt);
-    void triggerEvent(int x, int y);
+    void triggerEvent(Player& player);
     BaseEvent* getEvent(int x, int y) const;
 };
 

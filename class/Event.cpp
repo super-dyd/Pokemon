@@ -1,4 +1,5 @@
 #include "Event.h"
+#include "Player.h"
 #include <iostream>
 #include <string>
 
@@ -8,7 +9,7 @@ using namespace std;
 
 BaseEvent::BaseEvent(int _x, int _y) : x(_x), y(_y) {}
 
-void BaseEvent::Trigger()
+void BaseEvent::Trigger(Player& player)
 {
     cout << "(" << x << "," << y << ") 默认空白事件" << endl;
 }
@@ -19,21 +20,21 @@ BaseEvent::~BaseEvent() = default;
 
 ItemEvt::ItemEvt(int _x, int _y) : BaseEvent(_x, _y) {}
 
-void ItemEvt::Trigger()
+void ItemEvt::Trigger(Player& player)
 {
     cout << "(" << x << "," << y << ") 道具事件接口（待填充逻辑）" << endl;
 }
 
 TalkEvt::TalkEvt(int _x, int _y) : BaseEvent(_x, _y) {}
 
-void TalkEvt::Trigger()
+void TalkEvt::Trigger(Player& player)
 {
     cout << "(" << x << "," << y << ") 对话事件接口（待填充逻辑）" << endl;
 }
 
 TeleportEvt::TeleportEvt(int _x, int _y) : BaseEvent(_x, _y) {}
 
-void TeleportEvt::Trigger()
+void TeleportEvt::Trigger(Player& player)
 {
     cout << "(" << x << "," << y << ") 传送事件接口（待填充逻辑）" << endl;
 }
@@ -41,7 +42,7 @@ void TeleportEvt::Trigger()
 EncounterEvt::EncounterEvt(int _x, int _y, const string& name) 
     : BaseEvent(_x, _y), pokemonName(name) {}
 
-void EncounterEvt::Trigger()
+void EncounterEvt::Trigger(Player& player)
 {
     if (pokemonName.empty())
         cout << "(" << x << "," << y << ") 遭遇事件（未设置宝可梦）" << endl;
@@ -52,7 +53,7 @@ void EncounterEvt::Trigger()
 BossEvt::BossEvt(int _x, int _y, const string& name) 
     : BaseEvent(_x, _y), bossName(name) {}
 
-void BossEvt::Trigger()
+void BossEvt::Trigger(Player& player)
 {
     if (bossName.empty())
         cout << "(" << x << "," << y << ") Boss事件（未设置Boss）" << endl;

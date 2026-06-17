@@ -2,6 +2,9 @@
 #define EVENT_H
 
 #include <string>
+
+class Player;
+
 using namespace std;
 
 // 事件基类
@@ -12,7 +15,7 @@ public:
     BaseEvent(int _x, int _y);
     
     // 统一虚接口
-    virtual void Trigger();
+    virtual void Trigger(Player& player);
     virtual ~BaseEvent();
 };
 
@@ -21,7 +24,7 @@ class ItemEvt : public BaseEvent
 {
 public:
     ItemEvt(int _x, int _y);
-    void Trigger() override;
+    void Trigger(Player& player) override;
 };
 
 // NPC对话事件
@@ -29,7 +32,7 @@ class TalkEvt : public BaseEvent
 {
 public:
     TalkEvt(int _x, int _y);
-    void Trigger() override;
+    void Trigger(Player& player) override;
 };
 
 // 传送事件
@@ -37,7 +40,7 @@ class TeleportEvt : public BaseEvent
 {
 public:
     TeleportEvt(int _x, int _y);
-    void Trigger() override;
+    void Trigger(Player& player) override;
 };
 
 // 宝可梦遭遇事件（触发对话或战斗）
@@ -47,7 +50,7 @@ private:
     string pokemonName;
 public:
     EncounterEvt(int _x, int _y, const string& name = "");
-    void Trigger() override;
+    void Trigger(Player& player) override;
 };
 
 // Boss遭遇事件（直接进入战斗）
@@ -57,7 +60,7 @@ private:
     string bossName;
 public:
     BossEvt(int _x, int _y, const string& name = "");
-    void Trigger() override;
+    void Trigger(Player& player) override;
 };
 
 #endif
