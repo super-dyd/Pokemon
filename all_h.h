@@ -8,6 +8,7 @@
 #include "class/Pokemon.h"
 #include "class/Skill.h"
 #include "class/skill_derived.h"
+#include "class/monster_derived.h"
 #include "class/level.h"
 #include "class/Element.h"
 #include "class/Event.h"
