@@ -21,6 +21,26 @@ int Map::grid[HEIGHT][WIDTH] = {
 
 Map::Map()
 {
+    // 所有格子初始化绑定基类对象，自带当前坐标
+    for (int i = 0; i < HEIGHT; i++)
+    {
+        for (int j = 0; j < WIDTH; j++)
+        {
+            eventGrid[i][j] = new BaseEvent(i, j);
+        }
+    }
+}
+
+Map::~Map()
+{
+    // 释放全部事件堆内存
+    for (int i = 0; i < HEIGHT; i++)
+    {
+        for (int j = 0; j < WIDTH; j++)
+        {
+            delete eventGrid[i][j];
+        }
+    }
 }
 
 void Map::print() const
@@ -78,4 +98,29 @@ int Map::getWidth()
 int Map::getHeight()
 {
     return HEIGHT;
+}
+
+void Map::setEvent(int x, int y, BaseEvent* newEvt)
+{
+    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
+        return;
+
+    delete eventGrid[y][x];
+    eventGrid[y][x] = newEvt;
+}
+
+void Map::triggerEvent(int x, int y)
+{
+    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
+        return;
+
+    eventGrid[y][x]->Trigger();
+}
+
+BaseEvent* Map::getEvent(int x, int y) const
+{
+    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
+        return nullptr;
+
+    return eventGrid[y][x];
 }

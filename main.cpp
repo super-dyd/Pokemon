@@ -9,7 +9,7 @@ using namespace std;
 int main()
 {
     srand((unsigned)time(NULL));
-
+/*
     Pokemon::initDefaultSkills();
 
     // ==================== 玩家宝可梦 ====================
@@ -47,8 +47,33 @@ int main()
         cout << "\n[测试结果] 攻略失败，进入战斗！" << endl;
 
     // ====================================================
+*/
+    // ==================== 事件系统测试 ====================
+    cout << "\n===== 事件系统测试 =====" << endl;
 
     Map map;
+
+    // 原生基类空白格子
+    cout << "测试1：触发空白格子事件" << endl;
+    map.triggerEvent(3, 3);
+
+    // 多态覆盖为派生事件
+    cout << "\n测试2：设置并触发派生事件" << endl;
+    map.setEvent(3, 3, new ItemEvt(3, 3));
+    map.setEvent(7, 8, new TalkEvt(7, 8));
+    map.setEvent(2, 13, new TeleportEvt(2, 13));
+    map.setEvent(6, 6, new EncounterEvt(6, 6, "钢甲卫"));
+    map.setEvent(10, 10, new BossEvt(10, 10, "暗影守卫"));
+
+    // 触发派生重写接口
+    map.triggerEvent(3, 3);
+    map.triggerEvent(7, 8);
+    map.triggerEvent(2, 13);
+    map.triggerEvent(6, 6);
+    map.triggerEvent(10, 10);
+
+    cout << "\n[事件系统测试完成]" << endl;
+    // ====================================================
     Player player(0, 0);
     Dice dice;
 

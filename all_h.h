@@ -9,6 +9,7 @@
 #include "class/Skill.h"
 #include "class/level.h"
 #include "class/Element.h"
+#include "class/Event.h"
 #include "functions/F_all.h"
 
 #endif
