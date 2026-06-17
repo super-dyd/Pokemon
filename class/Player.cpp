@@ -86,6 +86,46 @@ int Player::getY() const
     return curY;
 }
 
+int Player::getIndex() const
+{
+    return index;
+}
+
+void Player::setIndex(int idx)
+{
+    if (idx < 0)
+    {
+        index = 0;
+        curX = startX;
+        curY = startY;
+    }
+    else if (idx >= MAX_STEPS)
+    {
+        index = MAX_STEPS - 1;
+    }
+    else
+    {
+        index = idx;
+    }
+    
+    if (index >= 0 && index < MAX_STEPS)
+    {
+        curX = startX + preX[index];
+        curY = startY + preY[index];
+    }
+}
+
+bool Player::getPosAt(int idx, int& outX, int& outY) const
+{
+    if (idx < 0 || idx >= MAX_STEPS)
+    {
+        return false;
+    }
+    outX = startX + preX[idx];
+    outY = startY + preY[idx];
+    return true;
+}
+
 void Player::move(int step)
 {
     index += step;

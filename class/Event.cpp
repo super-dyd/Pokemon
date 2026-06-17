@@ -60,3 +60,68 @@ void BossEvt::Trigger(Player& player)
     else
         cout << "(" << x << "," << y << ") Boss事件：" << bossName << "（待填充逻辑）" << endl;
 }
+
+// ===== 必遇宝可梦事件 =====
+MustEncounterEvt::MustEncounterEvt(int _x, int _y, const string& name)
+    : BaseEvent(_x, _y), pokemonName(name), triggered(false) {}
+
+void MustEncounterEvt::Trigger(Player& player)
+{
+    if (triggered)
+    {
+        return;  // 已触发过，不再触发
+    }
+    
+    if (pokemonName.empty())
+    {
+        cout << "(" << x << "," << y << ") 必遇事件（未设置宝可梦）" << endl;
+        return;
+    }
+    
+    cout << "\n★ 必遇事件触发！(" << x << "," << y << ") " << pokemonName << " 出现了！★" << endl;
+    
+    // TODO: 实际触发战斗
+    triggered = true;
+    cout << "（必遇战斗结束后继续游戏）" << endl;
+}
+
+// 检查玩家是否经过这个必遇事件（供 Map::triggerEvent 调用）
+// triggerEvent 会传入玩家当前位置和原始索引来判断
+bool MustEncounterEvt::checkAndTrigger(Player& player)
+{
+    if (triggered)
+    {
+        return false;  // 已触发过
+    }
+    
+    // 玩家当前位置是否在这个事件坐标上
+    int currentX = player.getX();
+    int currentY = player.getY();
+    
+    if (currentX == x && currentY == y)
+    {
+        // 玩家正好站在这个必遇事件上，触发
+        Trigger(player);
+        return true;
+    }
+    
+    // 检查玩家历史路径中是否经过这个位置（往前6步）
+    int currentIdx = player.getIndex();
+    for (int offset = 1; offset <= 6; offset++)
+    {
+        int checkIdx = currentIdx - offset;
+        if (checkIdx < 0) break;
+        
+        int checkX, checkY;
+        if (!player.getPosAt(checkIdx, checkX, checkY)) continue;
+        
+        if (checkX == x && checkY == y)
+        {
+            // 玩家曾经经过这个位置，触发
+            Trigger(player);
+            return true;
+        }
+    }
+    
+    return false;  // 玩家没经过这个必遇事件
+}

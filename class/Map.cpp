@@ -85,6 +85,18 @@ void Map::update(int x, int y, int value)
     }
 }
 
+void Map::clearPlayerMark(int x, int y)
+{
+    if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT)
+    {
+        // 只有标记为1（玩家）的格子才清除，避免破坏事件点（标记为4）
+        if (grid[y][x] == 1)
+        {
+            grid[y][x] = 0;  // 改成普通格子
+        }
+    }
+}
+
 const int* Map::get() const
 {
     return reinterpret_cast<const int*>(grid);
@@ -109,15 +121,47 @@ void Map::setEvent(int x, int y, BaseEvent* newEvt)
     eventGrid[y][x] = newEvt;
 }
 
-void Map::triggerEvent(Player& player)
+void Map::triggerEvent(Player& player, int startIdx)
 {
-    int x = player.getX();
-    int y = player.getY();
+    int currentX = player.getX();
+    int currentY = player.getY();
+    int currentIdx = player.getIndex();
     
-    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
+    if (currentX < 0 || currentX >= WIDTH || currentY < 0 || currentY >= HEIGHT)
         return;
 
-    eventGrid[y][x]->Trigger(player);
+    // 优先检查：本次步数路径内是否有未触发的必遇事件
+    // 遍历范围：startIdx ~ currentIdx（不超出本次步数）
+    // 默认 startIdx=-1 表示不限制，往前最多6步
+    int searchStart = (startIdx >= 0) ? startIdx : (currentIdx - 6);
+    if (searchStart < 0) searchStart = 0;
+    
+    for (int checkIdx = searchStart; checkIdx <= currentIdx; checkIdx++)
+    {
+        int checkX, checkY;
+        if (!player.getPosAt(checkIdx, checkX, checkY)) continue;
+        if (checkX < 0 || checkX >= WIDTH || checkY < 0 || checkY >= HEIGHT) continue;
+        
+        // 获取这个位置的事件
+        BaseEvent* evt = eventGrid[checkY][checkX];
+        
+        // 如果是必遇事件，检查并触发
+        MustEncounterEvt* mustEvt = dynamic_cast<MustEncounterEvt*>(evt);
+        if (mustEvt)
+        {
+            // 检查玩家是否经过这个位置
+            if (mustEvt->checkAndTrigger(player))
+            {
+                // 触发成功，回退玩家到该位置
+                player.setIndex(checkIdx);
+                return;  // 触发了必遇事件，结束
+            }
+        }
+    }
+    
+    // 没有触发必遇事件，触发当前位置的普通事件
+    BaseEvent* evt = eventGrid[currentY][currentX];
+    evt->Trigger(player);
 }
 
 BaseEvent* Map::getEvent(int x, int y) const

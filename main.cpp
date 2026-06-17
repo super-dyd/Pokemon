@@ -237,14 +237,10 @@ int main()
     Pokemon::initDefaultSkills();
 
     // ==================== 道具系统测试 ====================
-    testItemSystem();
+    //testItemSystem();
 
     // ==================== 派生宝可梦三场战斗测试 ====================
-    testDerivedMonsters();
-
-    cout << "\n按任意键开始地图游戏..." << endl;
-    cin.ignore();
-    cin.get();
+    //testDerivedMonsters();
 
     // ==================== 地图与事件初始化 ====================
     // 玩家宝可梦（用于地图事件中的遭遇战）
@@ -263,8 +259,11 @@ int main()
     map.setEvent(0, 0, new ItemEvt(0, 0));
     map.setEvent(5, 0, new TalkEvt(5, 0));
     map.setEvent(14, 0, new TeleportEvt(14, 0));
-    map.setEvent(14, 5, new EncounterEvt(14, 5, "钢甲卫"));
-    map.setEvent(14, 10, new BossEvt(14, 10, "暗影守卫"));
+
+
+    // 必遇事件：玩家经过就强制触发战斗（即使走过了也会回退触发）
+    map.setEvent(14, 5, new MustEncounterEvt(14, 5, "必遇·涟漪贝"));
+    map.setEvent(14, 7, new MustEncounterEvt(14, 7, "必遇·翠叶灵"));
 
     Dice dice;
 
@@ -274,6 +273,10 @@ int main()
     cout << "○ = 你的位置  ■ = 普通格子  ! = 事件点" << endl;
     cout << "输入 r + 回车 = 掷骰子" << endl;
     cout << "输入 q + 回车 = 退出游戏" << endl << endl;
+
+    // 记录地图上显示的玩家位置（用于必遇事件回退时清除）
+    int displayedX = player.getX();
+    int displayedY = player.getY();
 
     while (true)
     {
@@ -293,16 +296,36 @@ int main()
             break;
         }
         else if (cmd == 'r' || cmd == 'R') {
-            map.update(player.getX(), player.getY(), 0);
+            // 1. 清除地图上当前显示的玩家位置
+            map.clearPlayerMark(displayedX, displayedY);
 
+            // 2. 记录移动前的 idx（本次步数起点）
+            int startIdx = player.getIndex();
+
+            // 3. 掷骰子并移动
             int step = dice.roll();
             cout << "本次骰子点数：" << step << endl;
             player.move(step);
 
-            map.update(player.getX(), player.getY(), 1);
+            // 4. 在新位置显示玩家
+            displayedX = player.getX();
+            displayedY = player.getY();
+            map.update(displayedX, displayedY, 1);
 
+            // 5. 触发事件（必遇事件可能回退坐标）
             cout << "触发当前位置事件：" << endl;
-            map.triggerEvent(player);
+            map.triggerEvent(player, startIdx);
+
+            // 6. 如果坐标变了，重新更新地图显示
+            if (player.getX() != displayedX || player.getY() != displayedY)
+            {
+                // 清除上一步显示的玩家（步数终点位置）
+                map.clearPlayerMark(displayedX, displayedY);
+                // 在回退后的新位置显示玩家
+                displayedX = player.getX();
+                displayedY = player.getY();
+                map.update(displayedX, displayedY, 1);
+            }
 
             if (player.isFinished()) {
                 map.print();
@@ -313,8 +336,6 @@ int main()
         else {
             cout << "输入错误！请输入 r 或 q！" << endl;
         }
-
-        cout << "---------------------------" << endl;
     }
 
     delete myPoke;

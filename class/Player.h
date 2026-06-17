@@ -22,8 +22,13 @@ public:
     ~Player();
     int getX() const;
     int getY() const;
+    int getIndex() const;
     void move(int step);
+    void setIndex(int idx);  // 必遇事件回退坐标用
     bool isFinished() const;
+    
+    // 获取历史轨迹中的某步坐标（用于必遇事件检索）
+    bool getPosAt(int idx, int& outX, int& outY) const;
     
     Pokemon* getPokemon() const;
     void setPokemon(Pokemon* poke);

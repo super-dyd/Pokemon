@@ -1112,3 +1112,103 @@ battle(player, enemy);
 Pokemon p("名字", ...); 创建后技能栏是默认的"跳个舞"
 必须显式 setSkill(0~3) 覆盖，否则测试结果不准确
 例: p.setSkill(0, new VineWhip());  // 藤鞭(4能)
+
+========================================
+          必遇宝可梦事件系统速查
+========================================
+
+【文件位置】
+class/Event.h      - 事件类定义（含MustEncounterEvt）
+class/Event.cpp    - 事件类实现
+class/Map.h/cpp    - 地图（triggerEvent用dynamic_cast判断）
+class/Player.h/cpp - 玩家（新增getPosAt/setIndex）
+
+【事件类层级（继承BaseEvent）】
+BaseEvent
+  ├── ItemEvt           - 道具事件
+  ├── TalkEvt           - 对话事件
+  ├── TeleportEvt       - 传送事件
+  ├── EncounterEvt      - 宝可梦遭遇
+  ├── BossEvt           - Boss遭遇
+  └── MustEncounterEvt  - 必遇宝可梦事件 ★
+
+【设计原则】
+必遇事件完全沿用继承+多态，不额外维护列表
+通过 dynamic_cast<MustEncounterEvt*> 判断类型
+
+【MustEncounterEvt 核心机制】
+目标：玩家经过必遇事件就强制触发战斗
+  - 玩家走过后也能回退触发
+  - 不重复触发（triggered flag）
+  - 走过的格子保留未触发，下次走到仍可触发
+
+【MustEncounterEvt 成员/方法】
+  - pokemonName: 必遇宝可梦名字
+  - triggered:   bool, 是否已触发
+  - Trigger():        触发事件（设置triggered=true）
+  - checkAndTrigger(): 核心方法，见下方
+
+【Player 新增】
+  - getIndex():     获取当前累计步数索引
+  - setIndex(idx):  回退到指定索引（同步更新curX/curY）
+  - getPosAt(idx, outX, outY): 获取历史某步坐标
+
+【Map::triggerEvent 实现】
+void Map::triggerEvent(Player& player)
+{
+    BaseEvent* evt = eventGrid[y][x];
+    
+    // 通过dynamic_cast判断是否是必遇事件
+    MustEncounterEvt* mustEvt = dynamic_cast<MustEncounterEvt*>(evt);
+    if (mustEvt)
+    {
+        mustEvt->checkAndTrigger(player);  // 特殊逻辑：回退+战斗
+        return;
+    }
+    
+    evt->Trigger(player);  // 普通事件直接触发
+}
+
+【MustEncounterEvt::checkAndTrigger 实现】
+bool checkAndTrigger(Player& player)
+{
+    if (triggered) return false;  // 已触发过
+    
+    // 倒序遍历最近6步
+    for (offset = 0; offset <= 6; offset++)
+    {
+        int idx = player.getIndex() - offset;
+        getPosAt(idx, x, y);
+        if (x == this->x && y == this->y)  // 匹配坐标
+        {
+            player.setIndex(idx);  // 回退
+            Trigger(player);       // 触发
+            return true;
+        }
+    }
+    return false;  // 当前位置不是这个必遇事件
+}
+
+【使用示例】
+// 注册方式和其他事件完全一样
+map.setEvent(3, 5, new MustEncounterEvt(3, 5, "必遇·涟漪贝"));
+map.setEvent(7, 8, new MustEncounterEvt(7, 8, "必遇·翠叶灵"));
+
+【触发流程（玩家掷骰子后）】
+1. Player.move(step): 玩家移动，更新curX/curY/index
+2. Map.triggerEvent(player, startIdx):
+   a. 获取当前格子事件
+   b. dynamic_cast 判断是否是 MustEncounterEvt
+   c. 如果是：调用 checkAndTrigger()
+      - 倒序遍历 startIdx~currentIdx 找匹配坐标
+      - 找到 → player.setIndex(idx) 回退
+      - → Trigger() 触发
+   d. 如果不是：直接 Trigger()
+3. Map.update(curX, curY, 1): 刷新地图显示
+
+【关键改进：startIdx 范围限定】
+触发必遇事件时只在【本次步数起点~终点】范围内检索：
+  - 起点：移动前的 idx
+  - 终点：移动后的 idx
+这样不会回退到更早的格子，确保玩家在本次移动中遇到必遇事件就停下。
+例：玩家在1摇6步，必遇事件在2 → 玩家回退到2（不会继续走到7）
