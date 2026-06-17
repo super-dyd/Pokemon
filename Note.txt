@@ -334,6 +334,7 @@ BossEvt(_x, _y, bossName="")
 curX, curY      - 当前坐标
 startX, startY  - 起点坐标
 index           - 路径索引(初始0，表示第一步)
+pokemon         - 玩家拥有的宝可梦指针(Pokemon*)
 
 【静态常量】
 MAX_STEPS = 135 - 最大步数(地图通道总数)
@@ -343,7 +344,10 @@ preX[MAX_STEPS] - X方向路径坐标数组(存储每一步的X坐标)
 preY[MAX_STEPS] - Y方向路径坐标数组(存储每一步的Y坐标)
 
 【构造函数】
-Player(x=0, y=0) - 默认起点(0,0)
+Player(x=0, y=0) - 默认起点(0,0)，宝可梦初始为空
+
+【析构函数】
+~Player() - 释放资源
 
 【方法】
 getX()          - 返回当前X坐标
@@ -354,6 +358,8 @@ move(step)      - 移动step步
                  curX = startX + preX[index]
                  curY = startY + preY[index]
 isFinished()    - 是否到达终点(index >= MAX_STEPS-1)
+getPokemon()    - 获取玩家的宝可梦指针
+setPokemon(poke) - 设置玩家的宝可梦
 
 【路径设计示例】
 假设路径为：(0,0)→(1,0)→(2,0)→(2,1)→(2,2)
