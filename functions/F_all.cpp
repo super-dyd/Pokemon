@@ -1,4 +1,5 @@
 #include "F_all.h"
+#include "../class/item.h"
 #include <iostream>
 #include <cstdlib>
 
@@ -100,6 +101,10 @@ void battle(Pokemon& player, Pokemon& ai)
     cout << "【敌方宝可梦】" << ai.getName() << " (" << ai.getElement() << "属性)" << endl;
     cout << endl;
 
+    // 应用属性瓶pending buff（如果有）
+    StatBottle::applyPending(&player);
+    StatBottle::applyPending(&ai);
+
     while (!player.isDead() && !ai.isDead())
     {
         player.onRoundStart();
@@ -109,6 +114,13 @@ void battle(Pokemon& player, Pokemon& ai)
 
         if (oneRoundAI(ai, player)) break;
     }
+
+    // 战斗结束清理
+    StatBottle::clearOnBattleEnd();
+    player.clearAllScales();
+    ai.clearAllScales();
+    player.unseal();
+    ai.unseal();
 
     cout << endl << "===== 对战结束 =====" << endl;
     if (player.isDead())

@@ -40,7 +40,13 @@ Pokemon::Pokemon()
     damageBoostLeft = 0;
     shieldReduction = 0;
     shieldLeft = 0;
-    
+
+    atkScale = 1.0;
+    defScale = 1.0;
+    spdScale = 1.0;
+
+    skillSealed = false;
+
     refreshAllAttributes();
     hp = maxHp;
     energy = maxEnergy;
@@ -80,7 +86,13 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     damageBoostLeft = 0;
     shieldReduction = 0;
     shieldLeft = 0;
-    
+
+    atkScale = 1.0;
+    defScale = 1.0;
+    spdScale = 1.0;
+
+    skillSealed = false;
+
     refreshAllAttributes();
     hp = maxHp;
     energy = maxEnergy;
@@ -195,17 +207,17 @@ string Pokemon::getGiftReplyDesc() const
 
 int Pokemon::getEffectiveAttack() const
 {
-    return attack + attackBuff;
+    return static_cast<int>((attack + attackBuff) * atkScale);
 }
 
 int Pokemon::getEffectiveDefense() const
 {
-    return defense + defenseBuff;
+    return static_cast<int>((defense + defenseBuff) * defScale);
 }
 
 int Pokemon::getEffectiveSpeed() const
 {
-    return speed + speedBuff;
+    return static_cast<int>((speed + speedBuff) * spdScale);
 }
 
 int Pokemon::getEffectiveMaxHp() const
@@ -407,6 +419,71 @@ void Pokemon::clearAllPercentageBuffs()
     cout << " " << name << " 的增益效果被清除了！" << endl;
 }
 
+// ==================== 属性瓶百分比加成 ====================
+
+double Pokemon::getAtkScale() const { return atkScale; }
+double Pokemon::getDefScale() const { return defScale; }
+double Pokemon::getSpdScale() const { return spdScale; }
+
+void Pokemon::setAtkScale(double val)
+{
+    atkScale = val;
+    if (atkScale < 0) atkScale = 0;
+}
+void Pokemon::setDefScale(double val)
+{
+    defScale = val;
+    if (defScale < 0) defScale = 0;
+}
+void Pokemon::setSpdScale(double val)
+{
+    spdScale = val;
+    if (spdScale < 0) spdScale = 0;
+}
+
+void Pokemon::clearAllScales()
+{
+    atkScale = 1.0;
+    defScale = 1.0;
+    spdScale = 1.0;
+}
+
+// ==================== 技能封锁（捆仙索）====================
+
+bool Pokemon::isSealed() const { return skillSealed; }
+
+void Pokemon::setSealed(bool val)
+{
+    skillSealed = val;
+    if (skillSealed)
+    {
+        cout << " " << name << " 被封锁了！下回合无法使用技能！" << endl;
+    }
+}
+
+void Pokemon::unseal()
+{
+    if (skillSealed)
+    {
+        skillSealed = false;
+        cout << " " << name << " 的封锁解除了。" << endl;
+    }
+}
+
+// ==================== 基础属性修改（进化包）====================
+
+void Pokemon::setBaseHp(int val) { baseHp = val; refreshAllAttributes(); }
+void Pokemon::setBaseAtk(int val) { baseAtk = val; refreshAllAttributes(); }
+void Pokemon::setBaseDef(int val) { baseDef = val; refreshAllAttributes(); }
+void Pokemon::setBaseSpeed(int val) { baseSpeed = val; refreshAllAttributes(); }
+void Pokemon::setBaseMaxEne(int val) { baseMaxEne = val; refreshAllAttributes(); }
+
+int Pokemon::getBaseHp() const { return baseHp; }
+int Pokemon::getBaseAtk() const { return baseAtk; }
+int Pokemon::getBaseDef() const { return baseDef; }
+int Pokemon::getBaseSpeed() const { return baseSpeed; }
+int Pokemon::getBaseMaxEne() const { return baseMaxEne; }
+
 // 回合开始：减少buff回合、触发效果
 // 力量增幅：使用后持续2回合（当前+下回合），2次onRoundStart后清除
 // 防御罩：使用后持续1回合（仅当前回合），1次onRoundStart后清除
@@ -446,6 +523,14 @@ void Pokemon::onRoundStart()
 // ===================== 技能释放（能量消耗+Buff效果）====================
 bool Pokemon::useSkill(int idx)
 {
+    // 技能封锁检查（捆仙索效果）
+    if (skillSealed)
+    {
+        cout << " " << name << " 被封锁了！无法使用技能！" << endl;
+        unseal();  // 封锁仅持续一回合，使用后解除
+        return false;
+    }
+
     Skill* sk = getSkill(idx);
     if (!sk)
     {

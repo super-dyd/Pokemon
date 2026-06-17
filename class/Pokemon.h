@@ -46,6 +46,14 @@ private:
     int shieldReduction;   // 护盾减免比例（百分比，如70表示-70%）
     int shieldLeft;        // 护盾剩余回合
     
+    // === 属性瓶百分比加成（StatBottle）===
+    double atkScale;        // 攻击百分比加成（1.0=无加成）
+    double defScale;        // 防御百分比加成
+    double spdScale;        // 速度百分比加成
+    
+    // === 技能封锁（捆仙索）===
+    bool skillSealed;       // 是否被封锁，无法使用技能
+    
     Skill* skills[4];
     static Skill* defaultSkills[4];
     
@@ -130,6 +138,32 @@ public:
     void clearAllPercentageBuffs();  // 龙威效果：清除所有百分比buff
     
     void onRoundStart();  // 回合开始：减少buff回合、触发效果
+
+    // ==================== 属性瓶百分比加成 ====================
+    double getAtkScale() const;
+    double getDefScale() const;
+    double getSpdScale() const;
+    void setAtkScale(double val);
+    void setDefScale(double val);
+    void setSpdScale(double val);
+    void clearAllScales();
+    
+    // ==================== 技能封锁（捆仙索）====================
+    bool isSealed() const;
+    void setSealed(bool val);
+    void unseal();
+    
+    // ==================== 基础属性修改（进化包）====================
+    void setBaseHp(int val);
+    void setBaseAtk(int val);
+    void setBaseDef(int val);
+    void setBaseSpeed(int val);
+    void setBaseMaxEne(int val);
+    int getBaseHp() const;
+    int getBaseAtk() const;
+    int getBaseDef() const;
+    int getBaseSpeed() const;
+    int getBaseMaxEne() const;
 
     // ==================== 技能释放 ====================
     bool useSkill(int idx);

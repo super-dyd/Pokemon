@@ -6,6 +6,165 @@
 
 using namespace std;
 
+// ==================== 道具系统测试 ====================
+void testItemSystem()
+{
+    cout << "\n========================================" << endl;
+    cout << "    道具系统测试" << endl;
+    cout << "========================================\n" << endl;
+
+    // 创建一个测试宝可梦
+    Pokemon tester("测试怪", 5, 10, 20, 10, 5, 8, "木");
+    tester.setElementId(WOOD);
+    tester.setSkill(0, new VineWhip());
+    tester.setSkill(1, new NeedleLeaf());
+    tester.setSkill(2, new PowerBoost());
+    tester.setSkill(3, new DefenseShield());
+
+    cout << "【测试怪初始状态】" << endl;
+    tester.displayInfo();
+    cout << endl;
+
+    // ==================== 测试1: 能量瓶 ====================
+    cout << "########## 测试1: 能量瓶（战斗中） ##########" << endl;
+    {
+        Pokemon* p = new Pokemon("测试怪A", 5, 10, 20, 10, 5, 8, "木");
+        p->setSkill(0, new VineWhip());       // 藤鞭(4能)
+        p->setSkill(1, new NeedleLeaf());     // 针叶(2能)
+        p->setSkill(2, new PowerBoost());     // 力量增幅(1能)
+        p->setSkill(3, new DefenseShield());  // 防御罩(1能)
+
+        // 模拟耗光能量（连续使用藤鞭消耗12点能量）
+        for (int i = 0; i < 3; i++) p->useSkill(0);
+        cout << "耗光能量后: " << p->getEnergy() << "/" << p->getMaxEnergy() << endl;
+
+        EnergyBottle* bottle = new EnergyBottle();
+        bottle->use(p, SCENE_IN_BATTLE);
+        cout << "使用能量瓶后: " << p->getEnergy() << "/" << p->getMaxEnergy() << endl;
+
+        // 再次使用应该失败
+        bottle->use(p, SCENE_IN_BATTLE);
+
+        delete bottle;
+        delete p;
+    }
+
+    cout << "\n按回车键继续..." << endl;
+    cin.ignore();
+    cin.get();
+
+    // ==================== 测试2: 生命瓶 ====================
+    cout << "\n########## 测试2: 生命瓶（战斗外回满） ##########" << endl;
+    {
+        tester.takeDamage(15);
+        cout << "受伤后HP: " << tester.getHp() << "/" << tester.getMaxHp() << endl;
+
+        LifeBottle* life = new LifeBottle();
+        life->use(&tester, SCENE_OUTSIDE_BATTLE);
+        cout << "使用生命瓶后HP: " << tester.getHp() << "/" << tester.getMaxHp() << endl;
+
+        delete life;
+    }
+
+    cout << "\n按回车键继续..." << endl;
+    cin.ignore();
+    cin.get();
+
+    // ==================== 测试3: 攻击瓶 + 实际战斗 ====================
+    cout << "\n########## 测试3: 攻击瓶（限制型） ##########" << endl;
+    {
+        // 在战斗外使用攻击瓶
+        Pokemon* player = new Pokemon("玩家怪", 5, 10, 20, 10, 5, 8, "木");
+        player->setElementId(WOOD);
+        player->setSkill(0, new VineWhip());
+        player->setSkill(1, new NeedleLeaf());
+        player->setSkill(2, new PowerBoost());
+        player->setSkill(3, new DefenseShield());
+
+        cout << "使用攻击瓶前攻击力: " << player->getEffectiveAttack() << endl;
+        AttackBottle* atkBottle = new AttackBottle();
+        atkBottle->use(player, SCENE_OUTSIDE_BATTLE);
+
+        // 进入战斗，buff生效
+        Monster_Fire monster;
+        battle(*player, monster);
+        // 战斗结束后buff消失
+        cout << "战斗结束后攻击力: " << player->getEffectiveAttack() << endl;
+
+        delete atkBottle;
+        delete player;
+    }
+
+    cout << "\n按回车键继续..." << endl;
+    cin.ignore();
+    cin.get();
+
+    // ==================== 测试4: 捆仙索 ====================
+    cout << "\n########## 测试4: 捆仙索（封锁技能） ##########" << endl;
+    {
+        Pokemon* player = new Pokemon("玩家怪B", 5, 10, 20, 10, 5, 8, "木");
+        player->setElementId(WOOD);
+        player->setSkill(0, new VineWhip());
+        player->setSkill(1, new NeedleLeaf());
+        player->setSkill(2, new PowerBoost());
+        player->setSkill(3, new DefenseShield());
+
+        Monster_Wood monster;
+        TrapRope* rope = new TrapRope();
+
+        // 第1回合开始：玩家使用捆仙索（不消耗玩家回合，单独触发）
+        cout << "\n>>> 第1回合开始：玩家使用捆仙索 <<<" << endl;
+        rope->use(&monster, SCENE_IN_BATTLE);
+
+        // 玩家本回合正常释放攻击技能
+        cout << "\n>>> 玩家释放攻击技能（针叶） <<<" << endl;
+        player->useSkill(1);
+        if (player->getSkill(1)->getPower() > 0)
+        {
+            monster.takeDamageFrom(player, 1);
+        }
+
+        // 第2回合开始：敌方尝试使用技能（应该被封锁）
+        cout << "\n>>> 第2回合开始：敌方尝试使用技能（应被封锁） <<<" << endl;
+        bool sealedCheck = monster.useSkill(0);  // 应返回false，提示被封锁
+        cout << "敌方技能使用结果: " << (sealedCheck ? "成功" : "失败（被封锁）") << endl;
+
+        // 接下来进入正常战斗
+        cout << "\n>>> 进入正式战斗 <<<" << endl;
+        battle(*player, monster);
+
+        delete rope;
+        delete player;
+    }
+
+    cout << "\n按回车键继续..." << endl;
+    cin.ignore();
+    cin.get();
+
+    // ==================== 测试5: 进化包 ====================
+    cout << "\n########## 测试5: 进化包（永久提升） ##########" << endl;
+    {
+        Pokemon* p = new Pokemon("成长怪", 5, 10, 20, 10, 5, 8, "木");
+        cout << "进化前 - 攻击:" << p->getAttack() << " 防御:" << p->getDefense()
+             << " HP:" << p->getMaxHp() << " 速度:" << p->getSpeed() << endl;
+
+        EvolutionPack* pack = new EvolutionPack();
+        pack->use(p, SCENE_OUTSIDE_BATTLE);
+        pack->use(p, SCENE_OUTSIDE_BATTLE);
+        pack->use(p, SCENE_OUTSIDE_BATTLE);
+
+        cout << "进化后 - 攻击:" << p->getAttack() << " 防御:" << p->getDefense()
+             << " HP:" << p->getMaxHp() << " 速度:" << p->getSpeed() << endl;
+
+        delete pack;
+        delete p;
+    }
+
+    cout << "\n========================================" << endl;
+    cout << "    道具系统测试完成" << endl;
+    cout << "========================================\n" << endl;
+}
+
 // ==================== 派生宝可梦三场战斗测试 ====================
 void testDerivedMonsters()
 {
@@ -76,6 +235,9 @@ int main()
     srand((unsigned)time(NULL));
 
     Pokemon::initDefaultSkills();
+
+    // ==================== 道具系统测试 ====================
+    testItemSystem();
 
     // ==================== 派生宝可梦三场战斗测试 ====================
     testDerivedMonsters();
