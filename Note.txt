@@ -357,6 +357,16 @@ BaseEvent      - 事件基类
 ├── EncounterEvt - 宝可梦遭遇事件
 └── BossEvt   - Boss遭遇事件
 
+【必遇宝可梦事件类（继承MustEncounterEvt）】
+MustEncounterEvt  - 必遇宝可梦事件基类
+├── EncounterGold    - 钢甲卫（金属性）
+├── EncounterWood   - 翠叶灵（木属性）
+├── EncounterWater  - 涟漪贝（水属性）
+├── EncounterFire   - 炎蹄兽（火属性）
+├── EncounterEarth - 岩铠熊（土属性）
+├── EncounterShadow - 暗影守卫（暗属性Boss）
+└── EncounterChaos  - 混沌龙（混沌属性最终Boss）
+
 【BaseEvent 基类】
 成员变量：x, y（格子坐标）
 虚函数：Trigger(Player& player) - 触发事件，传入玩家引用
@@ -368,6 +378,15 @@ TeleportEvt(_x, _y)
 EncounterEvt(_x, _y, pokemonName="")
 BossEvt(_x, _y, bossName="")
 
+【必遇事件构造函数】
+EncounterGold(x, y)     - 钢甲卫
+EncounterWood(x, y)     - 翠叶灵
+EncounterWater(x, y)    - 涟漪贝
+EncounterFire(x, y)     - 炎蹄兽
+EncounterEarth(x, y)    - 岩铠熊
+EncounterShadow(x, y)   - 暗影守卫
+EncounterChaos(x, y)    - 混沌龙
+
 【地图事件分布表】（main.cpp测试用例）
 坐标格式：(x, y) = 第y行第x列
 
@@ -376,8 +395,8 @@ BossEvt(_x, _y, bossName="")
 | (0,0)     | 0   | 0   | ItemEvt | 道具事件 | map.setEvent(0, 0, new ItemEvt(0, 0)) |
 | (5,0)     | 0   | 5   | TalkEvt | 对话事件 | map.setEvent(5, 0, new TalkEvt(5, 0)) |
 | (14,0)    | 0   | 14  | TeleportEvt | 传送事件 | map.setEvent(14, 0, new TeleportEvt(14, 0)) |
-| (14,5)    | 5   | 14  | EncounterEvt | 钢甲卫 | map.setEvent(14, 5, new EncounterEvt(14, 5, "钢甲卫")) |
-| (14,10)   | 10  | 14  | BossEvt | 暗影守卫 | map.setEvent(14, 10, new BossEvt(14, 10, "暗影守卫")) |
+| (14,5)    | 5   | 14  | EncounterWater | 涟漪贝 | map.setEvent(14, 5, new EncounterWater(14, 5)) |
+| (14,7)    | 7   | 14  | EncounterWood | 翠叶灵 | map.setEvent(14, 7, new EncounterWood(14, 7)) |
 
 【测试用例说明】
 事件在走格子游戏中触发：
@@ -719,8 +738,8 @@ main.cpp
      - (0,0) ItemEvt - 道具事件
      - (5,0) TalkEvt - 对话事件
      - (14,0) TeleportEvt - 传送事件
-     - (14,5) EncounterEvt - 钢甲卫遭遇
-     - (14,10) BossEvt - 暗影守卫Boss
+     - (14,5) EncounterWater - 涟漪贝必遇战斗
+     - (14,7) EncounterWood - 翠叶灵必遇战斗
    - Dice dice - 创建骰子对象
 
 6. 走格子游戏循环
@@ -1118,10 +1137,8 @@ Pokemon p("名字", ...); 创建后技能栏是默认的"跳个舞"
 ========================================
 
 【文件位置】
-class/Event.h      - 事件类定义（含MustEncounterEvt）
+class/Event.h      - 事件类定义（含MustEncounterEvt及派生类）
 class/Event.cpp    - 事件类实现
-class/Map.h/cpp    - 地图（triggerEvent用dynamic_cast判断）
-class/Player.h/cpp - 玩家（新增getPosAt/setIndex）
 
 【事件类层级（继承BaseEvent）】
 BaseEvent
@@ -1130,11 +1147,19 @@ BaseEvent
   ├── TeleportEvt       - 传送事件
   ├── EncounterEvt      - 宝可梦遭遇
   ├── BossEvt           - Boss遭遇
-  └── MustEncounterEvt  - 必遇宝可梦事件 ★
+  └── MustEncounterEvt  - 必遇宝可梦事件基类 ★
+      ├── EncounterGold    - 钢甲卫（金属性）
+      ├── EncounterWood   - 翠叶灵（木属性）
+      ├── EncounterWater  - 涟漪贝（水属性）
+      ├── EncounterFire   - 炎蹄兽（火属性）
+      ├── EncounterEarth - 岩铠熊（土属性）
+      ├── EncounterShadow - 暗影守卫（暗属性Boss）
+      └── EncounterChaos  - 混沌龙（混沌属性最终Boss）
 
 【设计原则】
 必遇事件完全沿用继承+多态，不额外维护列表
 通过 dynamic_cast<MustEncounterEvt*> 判断类型
+每个派生类自动创建对应的Monster_XXX敌人并调用battle()
 
 【MustEncounterEvt 核心机制】
 目标：玩家经过必遇事件就强制触发战斗
@@ -1190,9 +1215,17 @@ bool checkAndTrigger(Player& player)
 }
 
 【使用示例】
-// 注册方式和其他事件完全一样
-map.setEvent(3, 5, new MustEncounterEvt(3, 5, "必遇·涟漪贝"));
-map.setEvent(7, 8, new MustEncounterEvt(7, 8, "必遇·翠叶灵"));
+// 注册必遇事件（使用专用事件类）
+map.setEvent(14, 5, new EncounterWater(14, 5));  // 涟漪贝
+map.setEvent(14, 7, new EncounterWood(14, 7));    // 翠叶灵
+map.setEvent(3, 5, new EncounterGold(3, 5));       // 钢甲卫
+map.setEvent(8, 8, new EncounterFire(8, 8));       // 炎蹄兽
+map.setEvent(5, 9, new EncounterEarth(5, 9));      // 岩铠熊
+map.setEvent(10, 12, new EncounterShadow(10, 12)); // 暗影守卫
+map.setEvent(14, 15, new EncounterChaos(14, 15));  // 混沌龙
+
+// 旧写法（通用MustEncounterEvt，已不推荐）
+// map.setEvent(3, 5, new MustEncounterEvt(3, 5, "必遇·涟漪贝"));
 
 【触发流程（玩家掷骰子后）】
 1. Player.move(step): 玩家移动，更新curX/curY/index

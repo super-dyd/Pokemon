@@ -66,7 +66,7 @@ public:
 // 必遇宝可梦事件（玩家经过就强制触发战斗，含走过后回退逻辑）
 class MustEncounterEvt : public BaseEvent
 {
-private:
+protected:
     string pokemonName;
     bool triggered;  // 是否已触发（避免重复触发）
 public:
@@ -79,6 +79,55 @@ public:
     
     bool isTriggered() const { return triggered; }
     const string& getPokemonName() const { return pokemonName; }
+};
+
+// 钢甲卫遭遇事件
+class EncounterGold : public MustEncounterEvt {
+public:
+    EncounterGold(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 翠叶灵遭遇事件
+class EncounterWood : public MustEncounterEvt {
+public:
+    EncounterWood(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 涟漪贝遭遇事件
+class EncounterWater : public MustEncounterEvt {
+public:
+    EncounterWater(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 炎蹄兽遭遇事件
+class EncounterFire : public MustEncounterEvt {
+public:
+    EncounterFire(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 岩铠熊遭遇事件
+class EncounterEarth : public MustEncounterEvt {
+public:
+    EncounterEarth(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 暗影守卫（小Boss）遭遇事件
+class EncounterShadow : public MustEncounterEvt {
+public:
+    EncounterShadow(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 混沌龙（最终Boss）遭遇事件
+class EncounterChaos : public MustEncounterEvt {
+public:
+    EncounterChaos(int x, int y);
+    void Trigger(Player& player) override;
 };
 
 #endif

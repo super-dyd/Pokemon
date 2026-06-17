@@ -262,8 +262,8 @@ int main()
 
 
     // 必遇事件：玩家经过就强制触发战斗（即使走过了也会回退触发）
-    map.setEvent(14, 5, new MustEncounterEvt(14, 5, "必遇·涟漪贝"));
-    map.setEvent(14, 7, new MustEncounterEvt(14, 7, "必遇·翠叶灵"));
+    map.setEvent(14, 5, new EncounterWater(14, 5));  // 涟漪贝
+    map.setEvent(14, 7, new EncounterWood(14, 7));    // 翠叶灵
 
     Dice dice;
 
