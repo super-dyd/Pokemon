@@ -656,7 +656,6 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
             cout << "好感度归零，进入战斗！" << endl;
             cout << "----------------------------------------\n" << endl;
             enemy.setFavorability(0);
-            battle(player, enemy);
             return false;
         }
 
@@ -685,17 +684,17 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
     cout << "1. 送礼  2. 跳过" << endl;
     cout << "----------------------------------------" << endl;
 
-    int giftChoice;
+    char giftChoice;
     while (true)
     {
         cout << "请选择(1/2): ";
         cin >> giftChoice;
         cin.ignore(1000, '\n');
-        if (giftChoice == 1 || giftChoice == 2) break;
+        if (giftChoice == '1' || giftChoice == '2') break;
         cout << "输入无效，请输入1或2！" << endl;
     }
 
-    if (giftChoice == 1)
+    if (giftChoice == '1')
     {
         cout << "\n你拿出了精心准备的礼物..." << endl;
 
@@ -728,7 +727,6 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
         {
             cout << "\n" << enemyName << " 对你的礼物很不满意，好感度归零！" << endl;
             enemy.setFavorability(0);
-            battle(player, enemy);
             return false;
         }
     }
@@ -772,7 +770,6 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
         // 攻略失败 — 进入战斗
         cout << "\n" << enemyName << " 觉得你还不够了解它..." << endl;
         cout << "好感度不足，进入战斗！\n" << endl;
-        battle(player, enemy);
         return false;
     }
 }

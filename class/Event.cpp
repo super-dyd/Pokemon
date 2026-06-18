@@ -2,6 +2,7 @@
 #include "monster_derived.h"
 #include "Player.h"
 #include "../functions/F_all.h"
+#include "../functions/Dialogue.h"
 #include <iostream>
 #include <string>
 
@@ -13,7 +14,7 @@ BaseEvent::BaseEvent(int _x, int _y) : x(_x), y(_y) {}
 
 void BaseEvent::Trigger(Player& player)
 {
-    cout << "(" << x << "," << y << ") 默认空白事件" << endl;
+    cout << "(" << y << "," << x << ") 默认空白事件" << endl;
 }
 
 BaseEvent::~BaseEvent() = default;
@@ -133,21 +134,21 @@ EncounterGold::EncounterGold(int x, int y)
     : MustEncounterEvt(x, y, "钢甲卫") {}
 
 void EncounterGold::Trigger(Player& player) {
-    if (triggered) return;   // 已经触发过则跳过
-    
-    cout << "\n★ 必遇事件触发！(" << x << "," << y << ") 钢甲卫 出现了！★" << endl;
-    
+    if (triggered) return;
+
     Pokemon* playerPoke = player.getPokemon();
     if (!playerPoke) {
-        cout << "你没有携带宝可梦，无法战斗！" << endl;
+        cout << "你没有携带宝可梦！" << endl;
         return;
     }
-    
+
     Monster_Gold enemy;
-    battle(*playerPoke, enemy, player.getBackpack());
-    
+    if (!dialogue(*playerPoke, enemy))
+    {
+        battle(*playerPoke, enemy, player.getBackpack());
+    }
+
     triggered = true;
-    cout << "（战斗结束，继续前进）" << endl;
 }
 
 // ==================== 翠叶灵 ====================
@@ -156,14 +157,20 @@ EncounterWood::EncounterWood(int x, int y)
 
 void EncounterWood::Trigger(Player& player) {
     if (triggered) return;
-    
-    cout << "\n★ 遭遇事件触发！(" << x << "," << y << ") 翠叶灵 出现了！★" << endl;
-    cout << "  翠叶灵：" << "\"沙沙沙... 我是木系的翠叶灵~\"" << endl;
-    cout << "  翠叶灵：" << "\"这片森林是我的家，欢迎你来玩！\"" << endl;
-    cout << "  翠叶灵摇了摇叶子，隐入树丛中~" << endl;
-    
+
+    Pokemon* playerPoke = player.getPokemon();
+    if (!playerPoke) {
+        cout << "你没有携带宝可梦！" << endl;
+        return;
+    }
+
+    Monster_Wood enemy;
+    if (!dialogue(*playerPoke, enemy))
+    {
+        battle(*playerPoke, enemy, player.getBackpack());
+    }
+
     triggered = true;
-    cout << "（对话结束，继续前进）" << endl;
 }
 
 // ==================== 涟漪贝 ====================
@@ -172,14 +179,20 @@ EncounterWater::EncounterWater(int x, int y)
 
 void EncounterWater::Trigger(Player& player) {
     if (triggered) return;
-    
-    cout << "\n★ 遭遇事件触发！(" << x << "," << y << ") 涟漪贝 出现了！★" << endl;
-    cout << "  涟漪贝：" << "\"咕噜咕噜... 你好呀，我是水系的涟漪贝~\"" << endl;
-    cout << "  涟漪贝：" << "\"前面的路还很长，要小心哦！\"" << endl;
-    cout << "  涟漪贝吐了个泡泡，游走了~" << endl;
-    
+
+    Pokemon* playerPoke = player.getPokemon();
+    if (!playerPoke) {
+        cout << "你没有携带宝可梦！" << endl;
+        return;
+    }
+
+    Monster_Water enemy;
+    if (!dialogue(*playerPoke, enemy))
+    {
+        battle(*playerPoke, enemy, player.getBackpack());
+    }
+
     triggered = true;
-    cout << "（对话结束，继续前进）" << endl;
 }
 
 // ==================== 炎蹄兽 ====================
@@ -188,20 +201,20 @@ EncounterFire::EncounterFire(int x, int y)
 
 void EncounterFire::Trigger(Player& player) {
     if (triggered) return;
-    
-    cout << "\n★ 必遇事件触发！(" << x << "," << y << ") 炎蹄兽 出现了！★" << endl;
-    
+
     Pokemon* playerPoke = player.getPokemon();
     if (!playerPoke) {
-        cout << "你没有携带宝可梦，无法战斗！" << endl;
+        cout << "你没有携带宝可梦！" << endl;
         return;
     }
-    
+
     Monster_Fire enemy;
-    battle(*playerPoke, enemy, player.getBackpack());
-    
+    if (!dialogue(*playerPoke, enemy))
+    {
+        battle(*playerPoke, enemy, player.getBackpack());
+    }
+
     triggered = true;
-    cout << "（战斗结束，继续前进）" << endl;
 }
 
 // ==================== 岩铠熊 ====================
@@ -210,20 +223,20 @@ EncounterEarth::EncounterEarth(int x, int y)
 
 void EncounterEarth::Trigger(Player& player) {
     if (triggered) return;
-    
-    cout << "\n★ 必遇事件触发！(" << x << "," << y << ") 岩铠熊 出现了！★" << endl;
-    
+
     Pokemon* playerPoke = player.getPokemon();
     if (!playerPoke) {
-        cout << "你没有携带宝可梦，无法战斗！" << endl;
+        cout << "你没有携带宝可梦！" << endl;
         return;
     }
-    
+
     Monster_Earth enemy;
-    battle(*playerPoke, enemy, player.getBackpack());
-    
+    if (!dialogue(*playerPoke, enemy))
+    {
+        battle(*playerPoke, enemy, player.getBackpack());
+    }
+
     triggered = true;
-    cout << "（战斗结束，继续前进）" << endl;
 }
 
 // ==================== 暗影守卫（小Boss） ====================

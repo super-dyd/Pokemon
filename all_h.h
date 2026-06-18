@@ -15,5 +15,6 @@
 #include "class/Event.h"
 #include "class/Backpack.h"
 #include "functions/F_all.h"
+#include "functions/test_functions.h"
 
 #endif
