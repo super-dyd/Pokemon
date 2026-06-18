@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Pokemon.h"
+#include "Backpack.h"
 
 int Player::preX[MAX_STEPS] = {
     // 1. Y=0 右走 X0~X14 (0~14, 15个)
@@ -67,13 +68,14 @@ int Player::preY[MAX_STEPS] = {
     9,9,8
 };
 
-Player::Player(int x, int y) : curX(x), curY(y), startX(x), startY(y), index(0), pokemon(nullptr)
+Player::Player(int x, int y) : curX(x), curY(y), startX(x), startY(y), index(0), pokemon(nullptr), backpack(nullptr)
 {
 }
 
 Player::~Player()
 {
     pokemon = nullptr;
+    // 注意：backpack 由外部管理，这里不释放
 }
 
 int Player::getX() const
@@ -160,4 +162,14 @@ Pokemon* Player::getPokemon() const
 void Player::setPokemon(Pokemon* poke)
 {
     pokemon = poke;
+}
+
+Backpack* Player::getBackpack() const
+{
+    return backpack;
+}
+
+void Player::setBackpack(Backpack* bp)
+{
+    backpack = bp;
 }

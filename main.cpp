@@ -254,16 +254,62 @@ int main()
     Player player(0, 0);
     player.setPokemon(myPoke);
 
+    // 初始化背包并给一些初始道具
+    Backpack* bp = new Backpack();
+    bp->addItem(new EnergyBottle());
+    bp->addItem(new EnergyBottle());
+    bp->addItem(new LifeBottle());
+    bp->addItem(new LifeBottle());
+    bp->addItem(new AttackBottle());
+    bp->addItem(new DefenseBottle());
+    bp->addItem(new SpeedBottle());
+    bp->addItem(new EvolutionPack());
+    bp->addItem(new TrapRope());
+    player.setBackpack(bp);
+
     Map map;
 
     map.setEvent(0, 0, new ItemEvt(0, 0));
     map.setEvent(5, 0, new TalkEvt(5, 0));
     map.setEvent(14, 0, new TeleportEvt(14, 0));
 
-
-    // 必遇事件：玩家经过就强制触发战斗（即使走过了也会回退触发）
+    // ==================== 遭遇事件（对话形式） ====================
     map.setEvent(14, 5, new EncounterWater(14, 5));  // 涟漪贝
     map.setEvent(14, 7, new EncounterWood(14, 7));    // 翠叶灵
+
+    // ==================== 增益事件（5个） ====================
+    map.setEvent(1, 1, new BuffEvent(1, 1,
+        "5.治愈温泉：你发现一处冒着热气的温泉，泡了个澡，恢复了体力！",
+        BUFF_HEAL_FULL));
+    map.setEvent(3, 1, new BuffEvent(3, 1,
+        "6.力量果实：路边长了一颗发光的果实，吃下后力量涌了出来！",
+        BUFF_DAMAGE_BOOST));
+    map.setEvent(7, 1, new BuffEvent(7, 1,
+        "7.疾风羽毛：一阵清风飘过，风神祝福了你！",
+        BUFF_SPEED_UP));
+    map.setEvent(9, 1, new BuffEvent(9, 1,
+        "8.铁壁护符：你找到一个古老护符，戴上后感觉可以扛一百拳！",
+        BUFF_DEFENSE_UP));
+    map.setEvent(11, 1, new BuffEvent(11, 1,
+        "9.生命之种：一颗蕴含生命力的种子融入体内，生命上限提升了！",
+        BUFF_MAXHP_UP));
+
+    // ==================== 减益事件（5个） ====================
+    map.setEvent(2, 3, new BuffEvent(2, 3,
+        "2.荆棘丛：不小心掉到一片荆棘丛里，你受伤了！",
+        BUFF_HP_DOWN));
+    map.setEvent(5, 3, new BuffEvent(5, 3,
+        "3.毒雾沼泽：误入了毒雾沼泽，你中毒了，攻击力下降！",
+        BUFF_ATK_DOWN));
+    map.setEvent(8, 3, new BuffEvent(8, 3,
+        "4.催眠花粉：空气中弥漫着花粉，你在不知不觉中变得迟钝了。",
+        BUFF_SPEED_DOWN));
+    map.setEvent(11, 3, new BuffEvent(11, 3,
+        "5.岩石陷阱：地面突然塌陷，你被碎石击中，防御力下降！",
+        BUFF_DEFENSE_DOWN));
+    map.setEvent(3, 5, new BuffEvent(3, 5,
+        "6.诅咒娃娃：一个诡异的娃娃盯着你，你的精气神被吸走了...",
+        BUFF_MAXHP_DOWN));
 
     Dice dice;
 
@@ -339,5 +385,6 @@ int main()
     }
 
     delete myPoke;
+    delete bp;
     return 0;
 }

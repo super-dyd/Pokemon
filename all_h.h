@@ -13,6 +13,7 @@
 #include "class/level.h"
 #include "class/Element.h"
 #include "class/Event.h"
+#include "class/Backpack.h"
 #include "functions/F_all.h"
 
 #endif

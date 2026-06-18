@@ -3,8 +3,10 @@
 
 #include "../class/Pokemon.h"
 
+class Backpack;
+
 bool oneRoundPlayer(Pokemon& atk, Pokemon& def);
 bool oneRoundAI(Pokemon& atk, Pokemon& def);
-void battle(Pokemon& player, Pokemon& ai);
+void battle(Pokemon& player, Pokemon& ai, Backpack* backpack = nullptr);
 
 #endif

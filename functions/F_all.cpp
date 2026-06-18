@@ -1,5 +1,6 @@
 #include "F_all.h"
 #include "../class/item.h"
+#include "../class/Backpack.h"
 #include <iostream>
 #include <cstdlib>
 
@@ -94,7 +95,7 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
     return def.isDead();
 }
 
-void battle(Pokemon& player, Pokemon& ai)
+void battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
 {
     cout << "===== 对战开始 =====" << endl;
     cout << "【你的宝可梦】" << player.getName() << " (" << player.getElement() << "属性)" << endl;
@@ -117,10 +118,17 @@ void battle(Pokemon& player, Pokemon& ai)
 
     // 战斗结束清理
     StatBottle::clearOnBattleEnd();
+    StatBottle::onBattleEndIncrement();
     player.clearAllScales();
     ai.clearAllScales();
     player.unseal();
     ai.unseal();
+
+    // 重置背包中所有道具的每战使用次数
+    if (backpack)
+    {
+        backpack->resetAllBattleUses();
+    }
 
     cout << endl << "===== 对战结束 =====" << endl;
     if (player.isDead())

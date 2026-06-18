@@ -2,6 +2,7 @@
 #define PLAYER_H
 
 class Pokemon;
+class Backpack;
 
 class Player
 {
@@ -16,6 +17,7 @@ private:
     static int preY[MAX_STEPS];
     
     Pokemon* pokemon;
+    Backpack* backpack;
 
 public:
     Player(int x = 0, int y = 0);
@@ -32,6 +34,9 @@ public:
     
     Pokemon* getPokemon() const;
     void setPokemon(Pokemon* poke);
+
+    Backpack* getBackpack() const;
+    void setBackpack(Backpack* bp);
 };
 
 #endif

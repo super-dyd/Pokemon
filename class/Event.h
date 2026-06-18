@@ -7,6 +7,20 @@ class Player;
 
 using namespace std;
 
+// ==================== Buff事件效果类型 ====================
+enum BuffType {
+    BUFF_HEAL_FULL,       // 治愈温泉：生命回满
+    BUFF_DAMAGE_BOOST,    // 力量果实：增伤20%
+    BUFF_SPEED_UP,        // 疾风羽毛：增速20%
+    BUFF_DEFENSE_UP,      // 铁壁护符：增防20%
+    BUFF_MAXHP_UP,        // 生命之种：最大HP+2
+    BUFF_HP_DOWN,         // 荆棘丛：-2生命值
+    BUFF_ATK_DOWN,        // 毒雾沼泽：-2攻击力
+    BUFF_SPEED_DOWN,      // 催眠花粉：-3速度
+    BUFF_DEFENSE_DOWN,    // 岩石陷阱：-4防御
+    BUFF_MAXHP_DOWN       // 诅咒娃娃：-1最大HP
+};
+
 // 事件基类
 class BaseEvent
 {
@@ -127,6 +141,17 @@ public:
 class EncounterChaos : public MustEncounterEvt {
 public:
     EncounterChaos(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// ==================== Buff/减益事件（通用一次性事件）====================
+class BuffEvent : public BaseEvent {
+private:
+    string description;
+    BuffType buffType;
+    bool triggered;
+public:
+    BuffEvent(int x, int y, const string& desc, BuffType type);
     void Trigger(Player& player) override;
 };
 

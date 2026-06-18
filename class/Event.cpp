@@ -144,7 +144,7 @@ void EncounterGold::Trigger(Player& player) {
     }
     
     Monster_Gold enemy;
-    battle(*playerPoke, enemy);
+    battle(*playerPoke, enemy, player.getBackpack());
     
     triggered = true;
     cout << "（战斗结束，继续前进）" << endl;
@@ -157,19 +157,13 @@ EncounterWood::EncounterWood(int x, int y)
 void EncounterWood::Trigger(Player& player) {
     if (triggered) return;
     
-    cout << "\n★ 必遇事件触发！(" << x << "," << y << ") 翠叶灵 出现了！★" << endl;
-    
-    Pokemon* playerPoke = player.getPokemon();
-    if (!playerPoke) {
-        cout << "你没有携带宝可梦，无法战斗！" << endl;
-        return;
-    }
-    
-    Monster_Wood enemy;
-    battle(*playerPoke, enemy);
+    cout << "\n★ 遭遇事件触发！(" << x << "," << y << ") 翠叶灵 出现了！★" << endl;
+    cout << "  翠叶灵：" << "\"沙沙沙... 我是木系的翠叶灵~\"" << endl;
+    cout << "  翠叶灵：" << "\"这片森林是我的家，欢迎你来玩！\"" << endl;
+    cout << "  翠叶灵摇了摇叶子，隐入树丛中~" << endl;
     
     triggered = true;
-    cout << "（战斗结束，继续前进）" << endl;
+    cout << "（对话结束，继续前进）" << endl;
 }
 
 // ==================== 涟漪贝 ====================
@@ -179,19 +173,13 @@ EncounterWater::EncounterWater(int x, int y)
 void EncounterWater::Trigger(Player& player) {
     if (triggered) return;
     
-    cout << "\n★ 必遇事件触发！(" << x << "," << y << ") 涟漪贝 出现了！★" << endl;
-    
-    Pokemon* playerPoke = player.getPokemon();
-    if (!playerPoke) {
-        cout << "你没有携带宝可梦，无法战斗！" << endl;
-        return;
-    }
-    
-    Monster_Water enemy;
-    battle(*playerPoke, enemy);
+    cout << "\n★ 遭遇事件触发！(" << x << "," << y << ") 涟漪贝 出现了！★" << endl;
+    cout << "  涟漪贝：" << "\"咕噜咕噜... 你好呀，我是水系的涟漪贝~\"" << endl;
+    cout << "  涟漪贝：" << "\"前面的路还很长，要小心哦！\"" << endl;
+    cout << "  涟漪贝吐了个泡泡，游走了~" << endl;
     
     triggered = true;
-    cout << "（战斗结束，继续前进）" << endl;
+    cout << "（对话结束，继续前进）" << endl;
 }
 
 // ==================== 炎蹄兽 ====================
@@ -210,7 +198,7 @@ void EncounterFire::Trigger(Player& player) {
     }
     
     Monster_Fire enemy;
-    battle(*playerPoke, enemy);
+    battle(*playerPoke, enemy, player.getBackpack());
     
     triggered = true;
     cout << "（战斗结束，继续前进）" << endl;
@@ -232,7 +220,7 @@ void EncounterEarth::Trigger(Player& player) {
     }
     
     Monster_Earth enemy;
-    battle(*playerPoke, enemy);
+    battle(*playerPoke, enemy, player.getBackpack());
     
     triggered = true;
     cout << "（战斗结束，继续前进）" << endl;
@@ -254,7 +242,7 @@ void EncounterShadow::Trigger(Player& player) {
     }
     
     Monster_Shadow enemy;
-    battle(*playerPoke, enemy);
+    battle(*playerPoke, enemy, player.getBackpack());
     
     triggered = true;
     cout << "（Boss战结束，继续前进）" << endl;
@@ -276,8 +264,77 @@ void EncounterChaos::Trigger(Player& player) {
     }
     
     Monster_Chaos enemy;
-    battle(*playerPoke, enemy);
+    battle(*playerPoke, enemy, player.getBackpack());
     
     triggered = true;
     cout << "（最终Boss战结束，继续前进）" << endl;
+}
+
+// ==================== BuffEvent 实现 ====================
+BuffEvent::BuffEvent(int x, int y, const string& desc, BuffType type)
+    : BaseEvent(x, y), description(desc), buffType(type), triggered(false) {}
+
+void BuffEvent::Trigger(Player& player) {
+    if (triggered) return;
+
+    Pokemon* poke = player.getPokemon();
+    if (!poke) {
+        cout << "\n[" << description << "]" << endl;
+        cout << "你没有携带宝可梦，效果无法生效！" << endl;
+        triggered = true;
+        return;
+    }
+
+    cout << "\n========================================" << endl;
+    cout << description << endl;
+    cout << "========================================" << endl;
+
+    switch (buffType) {
+        // === 增益 ===
+        case BUFF_HEAL_FULL:
+            poke->heal(poke->getMaxHp());
+            cout << "  " << poke->getName() << " 的HP回满了！" << endl;
+            break;
+        case BUFF_DAMAGE_BOOST:
+            poke->addDamageBoost(20);
+            cout << "  " << poke->getName() << " 的伤害提升20%！" << endl;
+            break;
+        case BUFF_SPEED_UP:
+            poke->addSpeedBuff(20);
+            cout << "  " << poke->getName() << " 的速度提升了20%！" << endl;
+            break;
+        case BUFF_DEFENSE_UP:
+            poke->addDefenseBuff(20);
+            cout << "  " << poke->getName() << " 的防御提升了20%！" << endl;
+            break;
+        case BUFF_MAXHP_UP:
+            poke->setBaseHp(poke->getBaseHp() + 2);
+            poke->heal(2);
+            cout << "  " << poke->getName() << " 的最大HP +2！" << endl;
+            break;
+        // === 减益 ===
+        case BUFF_HP_DOWN:
+            poke->takeDamage(2);
+            cout << "  " << poke->getName() << " 损失了2点HP！" << endl;
+            break;
+        case BUFF_ATK_DOWN:
+            poke->setBaseAtk(poke->getBaseAtk() - 2);
+            cout << "  " << poke->getName() << " 的攻击力永久-2！" << endl;
+            break;
+        case BUFF_SPEED_DOWN:
+            poke->setBaseSpeed(poke->getBaseSpeed() - 3);
+            cout << "  " << poke->getName() << " 的速度永久-3！" << endl;
+            break;
+        case BUFF_DEFENSE_DOWN:
+            poke->setBaseDef(poke->getBaseDef() - 4);
+            cout << "  " << poke->getName() << " 的防御永久-4！" << endl;
+            break;
+        case BUFF_MAXHP_DOWN:
+            poke->setBaseHp(poke->getBaseHp() - 1);
+            cout << "  " << poke->getName() << " 的最大HP永久-1！" << endl;
+            break;
+    }
+
+    triggered = true;
+    cout << endl;
 }
