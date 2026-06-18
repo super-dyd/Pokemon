@@ -1,6 +1,7 @@
 #include "Backpack.h"
 #include "Pokemon.h"
 #include <iostream>
+#include <algorithm>
 using namespace std;
 
 Backpack::Backpack() {}
@@ -10,91 +11,157 @@ Backpack::~Backpack()
     clear();
 }
 
+// === 内部辅助 ===
+void Backpack::removeSlot(const string& name)
+{
+    auto it = itemsMap.find(name);
+    if (it != itemsMap.end())
+    {
+        delete it->second.item;
+        itemsMap.erase(it);
+        // 从顺序列表中移除
+        auto orderIt = find(itemOrder.begin(), itemOrder.end(), name);
+        if (orderIt != itemOrder.end())
+            itemOrder.erase(orderIt);
+    }
+}
+
+// === 增删 ===
 void Backpack::addItem(Item* item)
 {
-    if (item)
+    if (!item) return;
+
+    string name = item->getName();
+    auto it = itemsMap.find(name);
+    if (it != itemsMap.end())
     {
-        items.push_back(item);
-        cout << "[背包] 获得了 " << item->getName() << "！" << endl;
+        // 已存在，数量增加，释放传入的指针（所有权已统一）
+        it->second.count++;
+        delete item;
+        cout << "[背包] " << name << " 数量 +1（当前 " << it->second.count << "）" << endl;
+    }
+    else
+    {
+        itemsMap[name] = {item, 1};
+        itemOrder.push_back(name);
+        cout << "[背包] 获得了 " << name << "！" << endl;
     }
 }
 
-Item* Backpack::removeItem(int index)
+void Backpack::removeItem(int index)
 {
-    if (index < 0 || index >= (int)items.size())
+    if (index < 0 || index >= (int)itemOrder.size())
     {
         cout << "[背包] 索引无效！" << endl;
-        return nullptr;
+        return;
     }
-    Item* item = items[index];
-    items.erase(items.begin() + index);
-    cout << "[背包] 移除了 " << item->getName() << endl;
-    return item;
+    string name = itemOrder[index];
+    cout << "[背包] 移除了 " << name << "（原数量 " << itemsMap[name].count << "）" << endl;
+    removeSlot(name);
 }
 
-void Backpack::clear()
+bool Backpack::removeOneItem(int index)
 {
-    for (size_t i = 0; i < items.size(); i++)
-    {
-        delete items[i];
-    }
-    items.clear();
-}
-
-int Backpack::getCount() const
-{
-    return (int)items.size();
-}
-
-bool Backpack::isEmpty() const
-{
-    return items.empty();
-}
-
-Item* Backpack::getItem(int index) const
-{
-    if (index < 0 || index >= (int)items.size())
-    {
-        return nullptr;
-    }
-    return items[index];
-}
-
-bool Backpack::useItem(int index, Pokemon* target, UseScene scene)
-{
-    if (index < 0 || index >= (int)items.size())
+    if (index < 0 || index >= (int)itemOrder.size())
     {
         cout << "[背包] 索引无效！" << endl;
         return false;
     }
+    string name = itemOrder[index];
+    auto it = itemsMap.find(name);
+    if (it == itemsMap.end()) return false;
 
-    Item* item = items[index];
+    it->second.count--;
+    cout << "[背包] " << name << " 数量 -1（剩余 " << it->second.count << "）" << endl;
+    if (it->second.count <= 0)
+    {
+        removeSlot(name);
+    }
+    return true;
+}
+
+void Backpack::clear()
+{
+    for (auto& pair : itemsMap)
+    {
+        delete pair.second.item;
+    }
+    itemsMap.clear();
+    itemOrder.clear();
+}
+
+// === 查询 ===
+int Backpack::getCount() const
+{
+    return (int)itemOrder.size();
+}
+
+int Backpack::getTotalCount() const
+{
+    int total = 0;
+    for (const auto& pair : itemsMap)
+        total += pair.second.count;
+    return total;
+}
+
+bool Backpack::isEmpty() const
+{
+    return itemsMap.empty();
+}
+
+Item* Backpack::getItem(int index) const
+{
+    if (index < 0 || index >= (int)itemOrder.size())
+        return nullptr;
+    return itemsMap.at(itemOrder[index]).item;
+}
+
+int Backpack::getItemCount(int index) const
+{
+    if (index < 0 || index >= (int)itemOrder.size())
+        return 0;
+    return itemsMap.at(itemOrder[index]).count;
+}
+
+// === 使用 ===
+bool Backpack::useItem(int index, Pokemon* target, UseScene scene)
+{
+    if (index < 0 || index >= (int)itemOrder.size())
+    {
+        cout << "[背包] 索引无效！" << endl;
+        return false;
+    }
+    Item* item = getItem(index);
+    if (!item) return false;
     return item->use(target, scene);
 }
 
+// === 战斗相关 ===
 void Backpack::resetAllBattleUses()
 {
-    for (size_t i = 0; i < items.size(); i++)
+    for (auto& pair : itemsMap)
     {
-        items[i]->resetBattleUses();
+        pair.second.item->resetBattleUses();
     }
 }
 
+// === 展示 ===
 void Backpack::display() const
 {
-    if (items.empty())
+    if (itemOrder.empty())
     {
         cout << "[背包] 空空如也~" << endl;
         return;
     }
 
     cout << "========== 背包 ==========" << endl;
-    for (size_t i = 0; i < items.size(); i++)
+    for (size_t i = 0; i < itemOrder.size(); i++)
     {
-        Item* item = items[i];
-        string limitedTag = item->isLimited() ? "[限制型]" : "";
-        cout << " [" << i << "] " << item->getName() << " " << limitedTag << endl;
-        cout << "     " << item->getDesc() << endl;
+        const string& name = itemOrder[i];
+        const Slot& slot = itemsMap.at(name);
+        string limitedTag = slot.item->isLimited() ? "[限制型]" : "";
+        cout << " [" << i << "] " << name << " x" << slot.count << " " << limitedTag << endl;
+        cout << "     " << slot.item->getDesc() << endl;
     }
     cout << "==========================" << endl;
 }

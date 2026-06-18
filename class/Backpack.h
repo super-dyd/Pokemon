@@ -2,6 +2,8 @@
 #define BACKPACK_H
 
 #include <vector>
+#include <map>
+#include <string>
 #include "item.h"
 using namespace std;
 
@@ -10,31 +12,41 @@ class Pokemon;
 class Backpack
 {
 private:
-    vector<Item*> items;
+    struct Slot {
+        Item* item;
+        int count;
+    };
+    map<string, Slot> itemsMap;      // 名称 -> (道具指针, 数量)
+    vector<string> itemOrder;        // 添加顺序，用于索引
+
+    // 内部辅助：删除指定名称的堆叠（释放道具）
+    void removeSlot(const string& name);
 
 public:
     Backpack();
     ~Backpack();
 
     // === 增删 ===
-    void addItem(Item* item);          // 添加道具（转移所有权给背包）
-    Item* removeItem(int index);       // 移除并返回道具（调用方接管所有权，需自行delete）
-    void clear();                      // 清空并释放所有道具
+    void addItem(Item* item);           // 添加道具，若同名则数量+1并释放传入指针
+    void removeItem(int index);         // 移除整个堆叠（无论数量）
+    bool removeOneItem(int index);      // 减少1个数量，若归零则移除堆叠，返回是否成功
+    void clear();
 
     // === 查询 ===
-    int  getCount() const;
+    int  getCount() const;              // 背包格数（不同道具种类）
+    int  getTotalCount() const;         // 道具总数量
     bool isEmpty() const;
-    Item* getItem(int index) const;    // 查看道具（不拿走所有权）
+    Item* getItem(int index) const;     // 查看道具指针
+    int  getItemCount(int index) const; // 查看某格数量
 
     // === 使用 ===
-    bool useItem(int index, Pokemon* target, UseScene scene);
-    // 返回true表示使用成功；不会自动移除道具，调用方根据需要调用 removeItem()
+    bool useItem(int index, Pokemon* target, UseScene scene);  // 使用道具，不自动消耗
 
     // === 战斗相关 ===
-    void resetAllBattleUses();         // 每场战斗结束后调用，重置所有道具的每战使用次数
+    void resetAllBattleUses();
 
     // === 展示 ===
-    void display() const;              // 打印背包内容列表
+    void display() const;
 };
 
 #endif
