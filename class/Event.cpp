@@ -1,5 +1,6 @@
 #include "Event.h"
 #include "monster_derived.h"
+#include "skill_derived.h"
 #include "Player.h"
 #include "../functions/F_all.h"
 #include "../functions/Dialogue.h"
@@ -166,6 +167,22 @@ void EncounterGold::Trigger(Player& player) {
 
     // 无论攻略成功还是战斗获胜，都获得经验值
     gainExp(*playerPoke, enemy);
+
+    // 学习元素技能
+    cout << "\n" << enemy.getName() << " 想要传授你【金属爪】技能！" << endl;
+    cout << "是否学习？(Y/N): ";
+    char choice;
+    cin >> choice;
+    cin.ignore();
+    if (choice == 'Y' || choice == 'y')
+    {
+        replaceSkill(playerPoke, new MetalClaw());
+    }
+    else
+    {
+        cout << "你拒绝了学习技能。" << endl;
+    }
+
     triggered = true;
 }
 
@@ -198,6 +215,22 @@ void EncounterWood::Trigger(Player& player) {
     }
 
     gainExp(*playerPoke, enemy);
+
+    // 学习元素技能
+    cout << "\n" << enemy.getName() << " 想要传授你【藤鞭】技能！" << endl;
+    cout << "是否学习？(Y/N): ";
+    char choice;
+    cin >> choice;
+    cin.ignore();
+    if (choice == 'Y' || choice == 'y')
+    {
+        replaceSkill(playerPoke, new VineWhip());
+    }
+    else
+    {
+        cout << "你拒绝了学习技能。" << endl;
+    }
+
     triggered = true;
 }
 
@@ -230,6 +263,22 @@ void EncounterWater::Trigger(Player& player) {
     }
 
     gainExp(*playerPoke, enemy);
+
+    // 学习元素技能
+    cout << "\n" << enemy.getName() << " 想要传授你【天洪】技能！" << endl;
+    cout << "是否学习？(Y/N): ";
+    char choice;
+    cin >> choice;
+    cin.ignore();
+    if (choice == 'Y' || choice == 'y')
+    {
+        replaceSkill(playerPoke, new Flood());
+    }
+    else
+    {
+        cout << "你拒绝了学习技能。" << endl;
+    }
+
     triggered = true;
 }
 
@@ -262,6 +311,22 @@ void EncounterFire::Trigger(Player& player) {
     }
 
     gainExp(*playerPoke, enemy);
+
+    // 学习元素技能
+    cout << "\n" << enemy.getName() << " 想要传授你【火焰拳】技能！" << endl;
+    cout << "是否学习？(Y/N): ";
+    char choice;
+    cin >> choice;
+    cin.ignore();
+    if (choice == 'Y' || choice == 'y')
+    {
+        replaceSkill(playerPoke, new FirePunch());
+    }
+    else
+    {
+        cout << "你拒绝了学习技能。" << endl;
+    }
+
     triggered = true;
 }
 
@@ -294,6 +359,22 @@ void EncounterEarth::Trigger(Player& player) {
     }
 
     gainExp(*playerPoke, enemy);
+
+    // 学习元素技能
+    cout << "\n" << enemy.getName() << " 想要传授你【泥巴炸弹】技能！" << endl;
+    cout << "是否学习？(Y/N): ";
+    char choice;
+    cin >> choice;
+    cin.ignore();
+    if (choice == 'Y' || choice == 'y')
+    {
+        replaceSkill(playerPoke, new MudBomb());
+    }
+    else
+    {
+        cout << "你拒绝了学习技能。" << endl;
+    }
+
     triggered = true;
 }
 
