@@ -89,6 +89,9 @@ int main()
             cout << "游戏结束！" << endl;
             break;
         }
+        else if (cmd == 'B') {
+            openBackpack(bp, myPoke, SCENE_OUTSIDE_BATTLE);
+        }
         else if (cmd == 'R') {
             // 1. 清除地图上当前显示的玩家位置
             map.clearPlayerMark(displayedX, displayedY);

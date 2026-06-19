@@ -3,6 +3,7 @@
 
 #include "../class/Pokemon.h"
 #include "../class/Player.h"
+#include "../class/item.h"
 
 class Backpack;
 
@@ -12,5 +13,6 @@ void battle(Pokemon& player, Pokemon& ai, Backpack* backpack = nullptr);
 
 void pause();
 char gameMenu(Player& player, Backpack* backpack);
+void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene);
 
 #endif

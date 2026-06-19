@@ -173,19 +173,91 @@ char gameMenu(Player& player, Backpack* backpack)
         cout << "输入无效，请输入 r、b 或 q！" << endl;
     }
     
-    if (choice == 'B')
+    return choice;
+}
+
+void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene)
+{
+    if (!backpack || backpack->isEmpty())
     {
-        if (backpack)
+        cout << "\n[背包] 背包空空如也~" << endl;
+        pause();
+        return;
+    }
+
+    while (true)
+    {
+        cout << "\n========== 背包 ==========" << endl;
+        backpack->display();
+        cout << "==========================" << endl;
+        cout << "U - 使用道具" << endl;
+        cout << "C - 关闭背包" << endl;
+        cout << "---------------------------" << endl;
+
+        char choice;
+        while (true)
         {
-            cout << "\n===== 背包 =====" << endl;
-            backpack->display();
+            cout << "请选择：";
+            cin >> choice;
+            cin.ignore(1000, '\n');
+            choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
+            if (choice == 'U' || choice == 'C') break;
+            cout << "输入无效，请输入 U 或 C！" << endl;
+        }
+
+        if (choice == 'C')
+        {
+            cout << "[背包] 已关闭。" << endl;
+            break;
+        }
+
+        // 使用道具
+        int count = backpack->getCount();
+        cout << "\n请输入道具编号 (0-" << count - 1 << ")，或其他取消：";
+        string input;
+        getline(cin, input);
+
+        // 检查是否为数字
+        bool isNumber = true;
+        for (char c : input)
+        {
+            if (!isdigit(c)) { isNumber = false; break; }
+        }
+        if (!isNumber || input.empty())
+        {
+            cout << "[背包] 取消使用。" << endl;
+            continue;
+        }
+
+        int index = stoi(input);
+        if (index < 0 || index >= count)
+        {
+            cout << "[背包] 编号无效，取消使用。" << endl;
+            continue;
+        }
+
+        // 检查数量
+        if (backpack->getItemCount(index) <= 0)
+        {
+            cout << "[背包] 该道具数量为0！" << endl;
+            continue;
+        }
+
+        // 使用道具
+        Item* item = backpack->getItem(index);
+        cout << "\n使用 " << item->getName() << " ..." << endl;
+
+        if (backpack->useItem(index, target, scene))
+        {
+            // 使用成功，减少数量
+            backpack->removeOneItem(index);
+            cout << "[背包] 使用成功！" << endl;
         }
         else
         {
-            cout << "\n[背包] 背包为空！" << endl;
+            cout << "[背包] 使用失败（可能不满足使用条件）。" << endl;
         }
+
         pause();
     }
-    
-    return choice;
 }
