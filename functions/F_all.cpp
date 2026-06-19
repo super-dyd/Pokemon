@@ -142,7 +142,34 @@ bool battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
     {
         cout << ai.getName() << " 倒下了！" << endl;
         cout << "你赢了！" << endl;
+        gainExp(player, ai);
         return true;
+    }
+}
+
+void gainExp(Pokemon& player, Pokemon& enemy)
+{
+    int enemyLevel = enemy.getLevel();
+    int baseExp = enemyLevel * 100;
+
+    int attrPower = (enemy.getBaseHp() + enemy.getBaseAtk() + 
+                     enemy.getBaseDef() + enemy.getBaseSpeed()) / 4;
+
+    double bossMultiplier = (enemyLevel >= 10) ? 2.0 : 1.0;
+
+    int totalExp = static_cast<int>((baseExp + attrPower) * bossMultiplier);
+
+    int oldLevel = player.getLevel();
+    player.addExp(totalExp);
+    int newLevel = player.getLevel();
+
+    cout << "\n★ 获得 " << totalExp << " 点经验值！★" << endl;
+    player.showExpBar();
+
+    if (newLevel > oldLevel)
+    {
+        cout << "\n★★★ 升级了！Lv." << oldLevel << " → Lv." << newLevel << " ★★★" << endl;
+        cout << player.getName() << " 变强了！" << endl;
     }
 }
 

@@ -600,6 +600,30 @@ functions/F_all.cpp
      - 支持 Y/y、N/n 大小写输入
      - 任意步骤取消都会释放未使用的 newSkill 避免内存泄漏
 
+8. void gainExp(Pokemon& player, Pokemon& enemy)
+   - 参数：player=玩家宝可梦，enemy=敌方宝可梦
+   - 返回：无
+   - 功能：
+     - 计算经验值：(等级×100 + 属性强度) × Boss系数
+     - 属性强度 = (baseHp+baseAtk+baseDef+baseSpeed)/4
+     - Boss系数 = 2.0(等级≥10) / 1.0(普通)
+     - 显示获得经验值和经验条
+     - 升级时调用 refreshAllAttributes() 刷新属性
+     - 升级后 HP/能量同步增加，保持满状态
+
+【经验值计算示例】
+钢甲卫(等级5):  (5×100 + 3) × 1.0 = 503 经验
+暗影守卫(等级10): (10×100 + 9) × 2.0 = 2018 经验
+混沌龙(等级15): (15×100 + 13) × 2.0 = 3026 经验
+
+【升级属性成长】
+每升一级：
+  maxHp +2, hp 同步 +2
+  maxEnergy +3, energy 同步 +3
+  attack +1
+  defense +1
+  speed +1
+
 ========================================
         Dialogue.h/cpp 对话系统
 ========================================

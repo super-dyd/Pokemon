@@ -59,9 +59,9 @@ private:
     
     Skill* energyRecoverSkill;  // 独立能量回复技能（不占技能栏）
 
+public:
     void refreshAllAttributes();
 
-public:
     static void initDefaultSkills();
     Pokemon();
     Pokemon(string name, int initLv, int baseEne, int baseHp, int baseAtk, int baseDef, int baseSpeed, string element);
@@ -84,6 +84,7 @@ public:
     string getLikedGift() const;
     string getGiftReply() const;
     string getGiftReplyDesc() const;
+    void showExpBar(int barWidth = 20) const;
     
     int getEffectiveAttack() const;
     int getEffectiveDefense() const;

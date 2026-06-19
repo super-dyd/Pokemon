@@ -110,6 +110,7 @@ void Pokemon::refreshAllAttributes()
     int lv = levelSys.getLevel();
     int delta = lv - 1;
     
+    // 计算新的属性值
     maxEnergy = baseMaxEne + delta * 3;
     maxHp     = baseHp     + delta * 2;
     attack    = baseAtk    + delta * 1;
@@ -203,6 +204,11 @@ string Pokemon::getGiftReply() const
 string Pokemon::getGiftReplyDesc() const
 {
     return giftReplyDesc;
+}
+
+void Pokemon::showExpBar(int barWidth) const
+{
+    levelSys.showExpBar(barWidth);
 }
 
 int Pokemon::getEffectiveAttack() const
@@ -708,12 +714,19 @@ void Pokemon::restoreEnergy(int amount)
 void Pokemon::addExp(int add)
 {
     int oldLv = levelSys.getLevel();
+    int oldMaxHp = maxHp;
+    int oldMaxEnergy = maxEnergy;
+    
     levelSys.addExp(add);
+    
     if (levelSys.getLevel() > oldLv)
     {
         refreshAllAttributes();
-        energy = maxEnergy;
-        hp = maxHp;
+        // 升级时，当前HP和能量只增加最大值的增量，不回满
+        int hpIncrease = maxHp - oldMaxHp;
+        int energyIncrease = maxEnergy - oldMaxEnergy;
+        hp += hpIncrease;
+        energy += energyIncrease;
     }
 }
 

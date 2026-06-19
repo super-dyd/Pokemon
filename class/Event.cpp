@@ -148,11 +148,24 @@ void EncounterGold::Trigger(Player& player) {
     }
 
     Monster_Gold enemy;
-    if (!dialogue(*playerPoke, enemy))
+    if (dialogue(*playerPoke, enemy))
     {
+        // 攻略成功，获得经验值
+        cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+    }
+    else
+    {
+        // 战斗
         battle(*playerPoke, enemy, player.getBackpack());
+        if (playerPoke->isDead())
+        {
+            triggered = true;
+            return;
+        }
     }
 
+    // 无论攻略成功还是战斗获胜，都获得经验值
+    gainExp(*playerPoke, enemy);
     triggered = true;
 }
 
@@ -170,11 +183,21 @@ void EncounterWood::Trigger(Player& player) {
     }
 
     Monster_Wood enemy;
-    if (!dialogue(*playerPoke, enemy))
+    if (dialogue(*playerPoke, enemy))
+    {
+        cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+    }
+    else
     {
         battle(*playerPoke, enemy, player.getBackpack());
+        if (playerPoke->isDead())
+        {
+            triggered = true;
+            return;
+        }
     }
 
+    gainExp(*playerPoke, enemy);
     triggered = true;
 }
 
@@ -192,11 +215,21 @@ void EncounterWater::Trigger(Player& player) {
     }
 
     Monster_Water enemy;
-    if (!dialogue(*playerPoke, enemy))
+    if (dialogue(*playerPoke, enemy))
+    {
+        cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+    }
+    else
     {
         battle(*playerPoke, enemy, player.getBackpack());
+        if (playerPoke->isDead())
+        {
+            triggered = true;
+            return;
+        }
     }
 
+    gainExp(*playerPoke, enemy);
     triggered = true;
 }
 
@@ -214,11 +247,21 @@ void EncounterFire::Trigger(Player& player) {
     }
 
     Monster_Fire enemy;
-    if (!dialogue(*playerPoke, enemy))
+    if (dialogue(*playerPoke, enemy))
+    {
+        cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+    }
+    else
     {
         battle(*playerPoke, enemy, player.getBackpack());
+        if (playerPoke->isDead())
+        {
+            triggered = true;
+            return;
+        }
     }
 
+    gainExp(*playerPoke, enemy);
     triggered = true;
 }
 
@@ -236,11 +279,21 @@ void EncounterEarth::Trigger(Player& player) {
     }
 
     Monster_Earth enemy;
-    if (!dialogue(*playerPoke, enemy))
+    if (dialogue(*playerPoke, enemy))
+    {
+        cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+    }
+    else
     {
         battle(*playerPoke, enemy, player.getBackpack());
+        if (playerPoke->isDead())
+        {
+            triggered = true;
+            return;
+        }
     }
 
+    gainExp(*playerPoke, enemy);
     triggered = true;
 }
 
@@ -262,6 +315,13 @@ void EncounterShadow::Trigger(Player& player) {
     Monster_Shadow enemy;
     battle(*playerPoke, enemy, player.getBackpack());
     
+    if (playerPoke->isDead())
+    {
+        triggered = true;
+        return;
+    }
+
+    gainExp(*playerPoke, enemy);
     triggered = true;
     cout << "（Boss战结束，继续前进）" << endl;
 }
@@ -284,6 +344,13 @@ void EncounterChaos::Trigger(Player& player) {
     Monster_Chaos enemy;
     battle(*playerPoke, enemy, player.getBackpack());
     
+    if (playerPoke->isDead())
+    {
+        triggered = true;
+        return;
+    }
+
+    gainExp(*playerPoke, enemy);
     triggered = true;
     cout << "（最终Boss战结束，继续前进）" << endl;
 }

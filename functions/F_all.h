@@ -10,6 +10,7 @@ class Backpack;
 bool oneRoundPlayer(Pokemon& atk, Pokemon& def);
 bool oneRoundAI(Pokemon& atk, Pokemon& def);
 bool battle(Pokemon& player, Pokemon& ai, Backpack* backpack = nullptr);
+void gainExp(Pokemon& player, Pokemon& enemy);
 
 void pause();
 char gameMenu(Player& player, Backpack* backpack, Pokemon* pokemon);
