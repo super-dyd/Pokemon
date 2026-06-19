@@ -64,7 +64,12 @@ void BossEvt::Trigger(Player& player)
         cout << "(" << x << "," << y << ") Boss事件：" << bossName << "（待填充逻辑）" << endl;
 }
 
-// ===== 必遇宝可梦事件 =====
+
+// ============================================================
+// ==================== 必遇宝可梦事件 ====================
+// ============================================================
+
+
 MustEncounterEvt::MustEncounterEvt(int _x, int _y, const string& name)
     : BaseEvent(_x, _y), pokemonName(name), triggered(false) {}
 

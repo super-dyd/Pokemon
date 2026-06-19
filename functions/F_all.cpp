@@ -96,7 +96,7 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
     return def.isDead();
 }
 
-void battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
+bool battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
 {
     cout << "===== 对战开始 =====" << endl;
     cout << "【你的宝可梦】" << player.getName() << " (" << player.getElement() << "属性)" << endl;
@@ -136,11 +136,13 @@ void battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
     {
         cout << player.getName() << " 倒下了！" << endl;
         cout << "你输了！" << endl;
+        return false;
     }
     else
     {
         cout << ai.getName() << " 倒下了！" << endl;
         cout << "你赢了！" << endl;
+        return true;
     }
 }
 

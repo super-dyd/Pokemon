@@ -20,7 +20,7 @@ int main()
 
     // ==================== 地图与事件初始化 ====================
     // 玩家宝可梦（用于地图事件中的遭遇战）
-    Pokemon* myPoke = new Pokemon("皮卡丘", 10, 150, 80, 50, 5, 25, "电");
+    Pokemon* myPoke = new Pokemon("皮卡丘", 10, 150, 15, 50, 5, 25, "电");
     myPoke->setElementId(ELECTRIC);
     myPoke->setSkill(0, new PowerBoost());       // 力量增幅（增伤50%，2回合）
     myPoke->setSkill(1, new DefenseShield());    // 防御罩（减免70%，1回合）
@@ -133,6 +133,11 @@ int main()
             if (player.isFinished()) {
                 map.print();
                 cout << "恭喜你到达终点！游戏结束！" << endl;
+                break;
+            }
+
+            if (myPoke->isDead()) {
+                cout << "\n你的宝可梦倒下了，游戏结束！" << endl;
                 break;
             }
         }
