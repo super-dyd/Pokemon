@@ -760,30 +760,32 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
             cout << "[系统] 获得了 " << giftReply << "！" << endl;
             cout << "[效果] " << giftReplyDesc << endl;
 
-            // 解析并应用回礼效果（永久加成到base属性）
-            if (giftReplyDesc.find("防御+") != string::npos)
+            // 应用回礼效果（永久加成到base属性）
+            if (enemyName == "钢甲卫")
             {
-                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("防御+") + 3));
-                player.setBaseDef(player.getBaseDef() + val);
-                cout << "  " << player.getName() << " 的基础防御永久+" << val << "！" << endl;
+                player.setBaseDef(player.getBaseDef() + 2);
+                cout << "  " << player.getName() << " 的基础防御永久+2！" << endl;
             }
-            if (giftReplyDesc.find("攻击力+") != string::npos)
+            else if (enemyName == "翠叶灵")
             {
-                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("攻击力+") + 4));
-                player.setBaseAtk(player.getBaseAtk() + val);
-                cout << "  " << player.getName() << " 的基础攻击力永久+" << val << "！" << endl;
+                player.setBaseAtk(player.getBaseAtk() + 2);
+                cout << "  " << player.getName() << " 的基础攻击力永久+2！" << endl;
             }
-            if (giftReplyDesc.find("速度+") != string::npos)
+            else if (enemyName == "涟漪贝")
             {
-                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("速度+") + 3));
-                player.setBaseSpeed(player.getBaseSpeed() + val);
-                cout << "  " << player.getName() << " 的基础速度永久+" << val << "！" << endl;
+                player.setBaseSpeed(player.getBaseSpeed() + 2);
+                cout << "  " << player.getName() << " 的基础速度永久+2！" << endl;
             }
-            if (giftReplyDesc.find("HP+") != string::npos)
+            else if (enemyName == "炎蹄兽")
             {
-                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("HP+") + 3));
-                player.setBaseHp(player.getBaseHp() + val);
-                cout << "  " << player.getName() << " 的基础HP永久+" << val << "！" << endl;
+                player.setBaseAtk(player.getBaseAtk() + 3);
+                cout << "  " << player.getName() << " 的基础攻击力永久+3！" << endl;
+            }
+            else if (enemyName == "岩铠熊")
+            {
+                player.setBaseAtk(player.getBaseAtk() + 1);
+                player.setBaseDef(player.getBaseDef() + 1);
+                cout << "  " << player.getName() << " 的基础攻击力永久+1，基础防御永久+1！" << endl;
             }
             player.refreshAllAttributes();
         }

@@ -39,7 +39,7 @@ Monster_Gold::Monster_Gold()
     setSkill(2, new PowerBoost());      // 力量增幅 (增伤50%,2回合,消耗1)
     setSkill(3, new DefenseShield());   // 防御罩 (减免70%,1回合,消耗1)
 
-    setLikedGift("矿石");
+    setLikedGift("磨刀石");
     setGiftReply("铁壁强化", "防御+2,永久生效");
 }
 
@@ -60,7 +60,7 @@ Monster_Wood::Monster_Wood()
     setSkill(2, new PowerBoost());      // 力量增幅
     setSkill(3, new DefenseShield());   // 防御罩
 
-    setLikedGift("树叶");
+    setLikedGift("晨露瓶");
     setGiftReply("生长催化", "攻击力+2,永久生效");
 }
 
@@ -81,7 +81,7 @@ Monster_Water::Monster_Water()
     setSkill(2, new PowerBoost());      // 力量增幅
     setSkill(3, new DefenseShield());   // 防御罩
 
-    setLikedGift("贝壳");
+    setLikedGift("彩虹贝");
     setGiftReply("水流加速", "速度+2,永久生效");
 }
 
@@ -102,7 +102,7 @@ Monster_Fire::Monster_Fire()
     setSkill(2, new PowerBoost());      // 力量增幅
     setSkill(3, new DefenseShield());   // 防御罩
 
-    setLikedGift("火焰种子");
+    setLikedGift("烈焰勋章");
     setGiftReply("烈焰爆发", "攻击力+3,永久生效");
 }
 
@@ -123,7 +123,7 @@ Monster_Earth::Monster_Earth()
     setSkill(2, new PowerBoost());      // 力量增幅
     setSkill(3, new DefenseShield());   // 防御罩
 
-    setLikedGift("岩石");
+    setLikedGift("蜜糖石");
     setGiftReply("土系精通", "攻击力+1,防御+1,永久生效");
 }
 
