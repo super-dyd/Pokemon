@@ -1,39 +1,43 @@
 #include "Element.h"
+#include <unordered_map>
 
 double getEleRate(int atkEle, int defEle)
 {
-    static double rateTable[9][9] = {
-        {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0},
-        {1.0, 1.0, 1.2, 1.0, 0.8, 1.0, 1.0, 1.0, 1.0},
-        {1.0, 1.0, 1.0, 1.2, 1.0, 1.2, 1.0, 1.0, 1.0},
-        {1.0, 1.0, 0.8, 1.0, 1.2, 0.8, 0.8, 1.0, 1.0},
-        {1.0, 1.2, 1.0, 0.8, 1.0, 1.0, 1.0, 1.0, 1.0},
-        {1.0, 1.0, 0.8, 1.2, 1.0, 1.0, 1.2, 1.0, 1.0},
-        {1.0, 1.2, 1.0, 1.2, 1.0, 0.8, 1.0, 1.0, 1.0},
-        {1.0, 0.8, 1.2, 1.2, 0.8, 1.0, 0.8, 1.0, 1.0},
-        {1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.0}
+    static std::unordered_map<int, std::unordered_map<int, double>> elemTable = {
+        {NORMAL,   {{NORMAL, 1.0}, {GOLD, 1.0}, {WOOD, 1.0}, {WATER, 1.0}, {FIRE, 1.0}, {EARTH, 1.0}, {ELECTRIC, 1.0}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {GOLD,     {{NORMAL, 1.0}, {GOLD, 1.0}, {WOOD, 1.2}, {WATER, 1.0}, {FIRE, 0.8}, {EARTH, 1.0}, {ELECTRIC, 1.0}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {WOOD,     {{NORMAL, 1.0}, {GOLD, 1.0}, {WOOD, 1.0}, {WATER, 1.2}, {FIRE, 1.0}, {EARTH, 1.2}, {ELECTRIC, 1.0}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {WATER,    {{NORMAL, 1.0}, {GOLD, 1.0}, {WOOD, 0.8}, {WATER, 1.0}, {FIRE, 1.2}, {EARTH, 0.8}, {ELECTRIC, 0.8}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {FIRE,     {{NORMAL, 1.0}, {GOLD, 1.2}, {WOOD, 1.0}, {WATER, 0.8}, {FIRE, 1.0}, {EARTH, 1.0}, {ELECTRIC, 1.0}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {EARTH,    {{NORMAL, 1.0}, {GOLD, 1.0}, {WOOD, 0.8}, {WATER, 1.2}, {FIRE, 1.0}, {EARTH, 1.0}, {ELECTRIC, 1.2}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {ELECTRIC, {{NORMAL, 1.0}, {GOLD, 1.2}, {WOOD, 1.0}, {WATER, 1.2}, {FIRE, 1.0}, {EARTH, 0.8}, {ELECTRIC, 1.0}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {DARK,     {{NORMAL, 1.0}, {GOLD, 0.8}, {WOOD, 1.2}, {WATER, 1.2}, {FIRE, 0.8}, {EARTH, 1.0}, {ELECTRIC, 0.8}, {DARK, 1.0}, {CHAOS, 1.0}}},
+        {CHAOS,    {{NORMAL, 1.2}, {GOLD, 1.2}, {WOOD, 1.2}, {WATER, 1.2}, {FIRE, 1.2}, {EARTH, 1.2}, {ELECTRIC, 1.2}, {DARK, 1.2}, {CHAOS, 1.0}}}
     };
 
-    if(atkEle < NORMAL || atkEle > CHAOS || defEle < NORMAL || defEle > CHAOS)  
-    {
-        return 1.0;
-    }
-    return rateTable[atkEle][defEle];
+    auto atkIter = elemTable.find(atkEle);
+    if (atkIter == elemTable.end()) return 1.0;
+    
+    auto defIter = atkIter->second.find(defEle);
+    if (defIter == atkIter->second.end()) return 1.0;
+    
+    return defIter->second;
 }
 
 std::string elemToStr(int elem)
 {
-    switch(elem)
-    {
-        case NORMAL:   return "普通";
-        case GOLD:     return "金";
-        case WOOD:     return "木";
-        case WATER:    return "水";
-        case FIRE:     return "火";
-        case EARTH:    return "土";
-        case ELECTRIC: return "电";
-        case DARK:     return "暗";
-        case CHAOS:    return "混沌";
-        default:       return "未知";
-    }
+    static std::unordered_map<int, std::string> elemName = {
+        {NORMAL, "普通"},
+        {GOLD, "金"},
+        {WOOD, "木"},
+        {WATER, "水"},
+        {FIRE, "火"},
+        {EARTH, "土"},
+        {ELECTRIC, "电"},
+        {DARK, "暗"},
+        {CHAOS, "混沌"}
+    };
+    
+    auto iter = elemName.find(elem);
+    return (iter != elemName.end()) ? iter->second : "未知";
 }

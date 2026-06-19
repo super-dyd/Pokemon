@@ -171,3 +171,15 @@ BaseEvent* Map::getEvent(int x, int y) const
 
     return eventGrid[y][x];
 }
+
+bool Map::isEventTriggered(int x, int y) const
+{
+    string key = to_string(x) + "," + to_string(y);
+    return triggeredEvents.find(key) != triggeredEvents.end();
+}
+
+void Map::markEventTriggered(int x, int y)
+{
+    string key = to_string(x) + "," + to_string(y);
+    triggeredEvents.insert(key);
+}

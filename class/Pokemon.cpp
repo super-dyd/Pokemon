@@ -553,6 +553,36 @@ void Pokemon::onRoundStart()
     }
 }
 
+// ===================== 技能解锁系统 =====================
+void Pokemon::unlockSkill(const string& skillName)
+{
+    unlockedSkills.insert(skillName);
+    cout << " " << name << " 解锁了新技能：" << skillName << "！" << endl;
+}
+
+bool Pokemon::isSkillUnlocked(const string& skillName) const
+{
+    return unlockedSkills.find(skillName) != unlockedSkills.end();
+}
+
+void Pokemon::displayUnlockedSkills() const
+{
+    cout << "\n===== 已解锁技能 =====" << endl;
+    if (unlockedSkills.empty())
+    {
+        cout << " 暂无已解锁技能" << endl;
+    }
+    else
+    {
+        int i = 1;
+        for (const string& skill : unlockedSkills)
+        {
+            cout << " " << i++ << ". " << skill << endl;
+        }
+    }
+    cout << "=====================\n" << endl;
+}
+
 // ===================== 技能释放（能量消耗+Buff效果）====================
 bool Pokemon::useSkill(int idx)
 {

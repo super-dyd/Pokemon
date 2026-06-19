@@ -670,6 +670,154 @@ try {
 
 ---
 
+### ◈ 集合框架：熟练掌握List、Map、Set等容器，高效管理复杂数据
+
+项目充分运用了多种STL容器，实现高效的数据管理：
+
+#### 1. vector — 背包顺序管理
+
+**应用场景**（[Backpack.h:20](file:///C:/Users/17790/Desktop/Pokemon/class/Backpack.h#L20)）：
+
+```cpp
+vector<string> itemOrder;  // 道具添加顺序，用于索引访问
+```
+
+**用途**：按添加顺序存储道具名称，支持按索引快速访问。
+
+#### 2. map — 背包堆叠管理
+
+**应用场景**（[Backpack.h:19](file:///C:/Users/17790/Desktop/Pokemon/class/Backpack.h#L19)）：
+
+```cpp
+map<string, Slot> itemsMap;  // 名称 -> (道具指针, 数量)
+```
+
+**用途**：实现道具堆叠功能，同一道具合并存储，节省空间。
+
+#### 3. unordered_set — 事件去重记录
+
+**应用场景**（[Map.h:24](file:///C:/Users/17790/Desktop/Pokemon/class/Map.h#L24)）：
+
+```cpp
+unordered_set<string> triggeredEvents;  // 已触发的事件ID集合
+```
+
+**核心方法**（[Map.cpp:175-185](file:///C:/Users/17790/Desktop/Pokemon/class/Map.cpp#L175-L185)）：
+
+```cpp
+bool Map::isEventTriggered(int x, int y) const
+{
+    string key = to_string(x) + "," + to_string(y);
+    return triggeredEvents.find(key) != triggeredEvents.end();
+}
+
+void Map::markEventTriggered(int x, int y)
+{
+    string key = to_string(x) + "," + to_string(y);
+    triggeredEvents.insert(key);
+}
+```
+
+**用途**：记录已触发的事件坐标，避免重复触发同一事件。`O(1)` 平均查找时间。
+
+#### 4. unordered_map — 属性克制表
+
+**应用场景**（[Element.cpp:6-16](file:///C:/Users/17790/Desktop/Pokemon/class/Element.cpp#L6-L16)）：
+
+```cpp
+static std::unordered_map<int, std::unordered_map<int, double>> elemTable = {
+    {NORMAL,   {{NORMAL, 1.0}, {GOLD, 1.0}, {WOOD, 1.0}, ...}},
+    {GOLD,     {{NORMAL, 1.0}, {GOLD, 1.0}, {WOOD, 1.2}, ...}},
+    // ... 9种属性的克制关系
+};
+```
+
+**核心方法**：
+
+```cpp
+double getEleRate(int atkEle, int defEle)
+{
+    auto atkIter = elemTable.find(atkEle);
+    if (atkIter == elemTable.end()) return 1.0;
+    auto defIter = atkIter->second.find(defEle);
+    return (defIter != atkIter->second.end()) ? defIter->second : 1.0;
+}
+```
+
+**用途**：替代二维数组，实现 `O(1)` 时间复杂度的属性克制查询。
+
+#### 5. queue — 战斗日志队列
+
+**应用场景**（[F_all.cpp:13](file:///C:/Users/17790/Desktop/Pokemon/functions/F_all.cpp#L13)）：
+
+```cpp
+queue<string> battleLogQueue;  // 战斗日志队列
+```
+
+**核心方法**：
+
+```cpp
+void addBattleLog(const string& log) {
+    battleLogQueue.push(log);
+}
+
+void printBattleLogs() {
+    while (!battleLogQueue.empty()) {
+        cout << "[" << battleLogQueue.size() << "] " << battleLogQueue.front() << endl;
+        battleLogQueue.pop();
+    }
+}
+```
+
+**用途**：按顺序记录战斗过程中的关键事件，战斗结束后一次性输出。
+
+#### 6. set — 已解锁技能集合
+
+**应用场景**（[Pokemon.h:68](file:///C:/Users/17790/Desktop/Pokemon/class/Pokemon.h#L68)）：
+
+```cpp
+set<string> unlockedSkills;  // 已解锁技能集合，自动去重并有序存储
+```
+
+**核心方法**（[Pokemon.cpp:557-584](file:///C:/Users/17790/Desktop/Pokemon/class/Pokemon.cpp#L557-L584)）：
+
+```cpp
+void Pokemon::unlockSkill(const string& skillName)
+{
+    unlockedSkills.insert(skillName);
+}
+
+bool Pokemon::isSkillUnlocked(const string& skillName) const
+{
+    return unlockedSkills.find(skillName) != unlockedSkills.end();
+}
+
+void Pokemon::displayUnlockedSkills() const
+{
+    for (const string& skill : unlockedSkills)
+    {
+        cout << skill << endl;
+    }
+}
+```
+
+**用途**：记录宝可梦已解锁的技能，自动去重并按字典序排列。
+
+---
+
+**集合框架应用总结**：
+
+| 容器 | 用途 | 文件 | 复杂度 |
+|------|------|------|--------|
+| `vector` | 背包顺序管理 | Backpack.h | 访问O(1) |
+| `map` | 背包堆叠管理 | Backpack.h | 查找O(log n) |
+| `unordered_set` | 事件去重 | Map.h | 查找O(1) |
+| `unordered_map` | 属性克制表 | Element.cpp | 查找O(1) |
+| `queue` | 战斗日志 | F_all.cpp | 入队/出队O(1) |
+| `set` | 技能解锁 | Pokemon.h | 插入/查找O(log n) |
+
+---
+
 ## 开发说明
 
 - 所有头文件通过 `all_h.h` 统一引用

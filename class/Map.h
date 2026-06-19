@@ -2,6 +2,7 @@
 #define MAP_H
 
 #include <iostream>
+#include <unordered_set>
 #include "Event.h"
 #include "Player.h"
 
@@ -18,6 +19,9 @@ private:
     
     // 二维基类指针数组，实现事件多态
     BaseEvent* eventGrid[HEIGHT][WIDTH];
+    
+    // 使用unordered_set实现事件去重，避免重复触发
+    unordered_set<string> triggeredEvents;
 
 public:
     Map();
@@ -25,7 +29,6 @@ public:
     
     void print() const;
     void update(int x, int y, int value);
-    // 清除玩家标记（如果该位置是1的话），避免破坏事件点
     void clearPlayerMark(int x, int y);
     const int* get() const;
     static int getWidth();
@@ -33,11 +36,14 @@ public:
     
     void setEvent(int x, int y, BaseEvent* newEvt);
     
-    // 触发事件：根据事件类型调用对应逻辑
-    // startIdx: 本次步数起点的idx（用于限定必遇事件检索范围）
     void triggerEvent(Player& player, int startIdx = -1);
     
     BaseEvent* getEvent(int x, int y) const;
+    
+    // 检查事件是否已触发
+    bool isEventTriggered(int x, int y) const;
+    // 标记事件已触发
+    void markEventTriggered(int x, int y);
 };
 
 #endif

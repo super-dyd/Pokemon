@@ -2,6 +2,7 @@
 #define POKEMON_H
 
 #include <string>
+#include <set>
 #include "Skill.h"
 #include "level.h"
 #include "Element.h"
@@ -62,6 +63,9 @@ private:
     static Skill* defaultSkills[4];
     
     Skill* energyRecoverSkill;  // 独立能量回复技能（不占技能栏）
+    
+    // 使用set实现已解锁技能集合，自动去重并有序存储
+    set<string> unlockedSkills;
 
 public:
     void refreshAllAttributes();
@@ -145,6 +149,11 @@ public:
     void clearAllPercentageBuffs();  // 龙威效果：清除所有百分比buff
     
     void onRoundStart();  // 回合开始：减少buff回合、触发效果
+    
+    // ==================== 技能解锁系统 ====================
+    void unlockSkill(const string& skillName);      // 解锁技能
+    bool isSkillUnlocked(const string& skillName) const;  // 检查技能是否已解锁
+    void displayUnlockedSkills() const;            // 显示已解锁技能
 
     // ==================== 属性瓶百分比加成 ====================
     double getAtkScale() const;

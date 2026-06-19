@@ -5,8 +5,27 @@
 #include <iostream>
 #include <cstdlib>
 #include <stdexcept>
+#include <queue>
 
 using namespace std;
+
+// 使用queue实现战斗日志系统，记录战斗过程中的关键事件
+queue<string> battleLogQueue;
+
+// 添加战斗日志
+void addBattleLog(const string& log) {
+    battleLogQueue.push(log);
+}
+
+// 输出所有战斗日志
+void printBattleLogs() {
+    cout << "\n===== 战斗日志 =====" << endl;
+    while (!battleLogQueue.empty()) {
+        cout << "[" << battleLogQueue.size() << "] " << battleLogQueue.front() << endl;
+        battleLogQueue.pop();
+    }
+    cout << "=====================\n" << endl;
+}
 
 bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
 {
@@ -46,6 +65,7 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
     if (x == 5)
     {
         atk.useEnergyRecover();
+        addBattleLog(atk.getName() + " 使用了能量回复");
         return def.isDead();
     }
     
@@ -60,7 +80,12 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
         Skill* sk = atk.getSkill(skillIdx);
         if (sk && sk->getPower() > 0)
         {
+            addBattleLog(atk.getName() + " 发动了【" + sk->getName() + "】");
             def.takeDamageFrom(&atk, skillIdx);
+        }
+        else if (sk)
+        {
+            addBattleLog(atk.getName() + " 使用了【" + sk->getName() + "】");
         }
     } catch (const std::out_of_range& e) {
         cout << "获取技能异常：" << e.what() << endl;
@@ -77,6 +102,7 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
     {
         cout << " " << atk.getName() << " 能量不足，使用能量回复！" << endl;
         atk.useEnergyRecover();
+        addBattleLog(atk.getName() + " 使用了能量回复");
         return def.isDead();
     }
 
@@ -98,6 +124,7 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
     {
         cout << " " << atk.getName() << " 能量耗尽，使用能量回复！" << endl;
         atk.useEnergyRecover();
+        addBattleLog(atk.getName() + " 使用了能量回复");
         return def.isDead();
     }
 
@@ -105,7 +132,12 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
         Skill* sk = atk.getSkill(x);
         if (sk && sk->getPower() > 0)
         {
+            addBattleLog(atk.getName() + " 发动了【" + sk->getName() + "】");
             def.takeDamageFrom(&atk, x);
+        }
+        else if (sk)
+        {
+            addBattleLog(atk.getName() + " 使用了【" + sk->getName() + "】");
         }
     } catch (const std::out_of_range& e) {
         cout << "AI获取技能异常：" << e.what() << endl;
@@ -152,6 +184,7 @@ bool battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
     }
 
     cout << endl << "===== 对战结束 =====" << endl;
+    printBattleLogs();
     if (player.isDead())
     {
         cout << player.getName() << " 倒下了！" << endl;
