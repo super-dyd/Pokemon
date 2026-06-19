@@ -18,6 +18,9 @@
 #include "monster_derived.h"
 #include "skill_derived.h"
 #include "Element.h"
+#include <string>
+
+using namespace std;
 
 // ======================= 野生宝可梦（5种基础属性）=======================
 // 等级5：delta = 4，成长值：能量+12、HP+8、攻/防/速+4
@@ -171,4 +174,35 @@ Monster_Chaos::Monster_Chaos()
 
     setLikedGift("混沌核心");
     setGiftReply("混沌之力", "全属性+2,永久生效");
+    setPersonality("性格狂暴，毁灭一切秩序。");
+}
+
+// ======================= 各派生类性格重写 ========================
+
+string Monster_Gold::getPersonality() const {
+    return "性格坚毅，坚如磐石。";
+}
+
+string Monster_Wood::getPersonality() const {
+    return "性格温和，亲近自然。";
+}
+
+string Monster_Water::getPersonality() const {
+    return "性格柔和，以柔克刚。";
+}
+
+string Monster_Fire::getPersonality() const {
+    return "性格热血，永不言退。";
+}
+
+string Monster_Earth::getPersonality() const {
+    return "性格稳重，厚积薄发。";
+}
+
+string Monster_Shadow::getPersonality() const {
+    return "性格阴沉，来去如风。";
+}
+
+string Monster_Chaos::getPersonality() const {
+    return "性格狂暴，毁灭一切秩序。";
 }

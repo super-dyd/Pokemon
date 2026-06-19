@@ -28,6 +28,7 @@ private:
     string likedGift;
     string giftReply;
     string giftReplyDesc;
+    string personality;  // 性格描述
     
     int baseMaxEne;
     int baseHp;
@@ -65,7 +66,7 @@ public:
     static void initDefaultSkills();
     Pokemon();
     Pokemon(string name, int initLv, int baseEne, int baseHp, int baseAtk, int baseDef, int baseSpeed, string element);
-    ~Pokemon();
+    virtual ~Pokemon();  // 虚析构函数，支持多态删除
 
     string getName() const;
     int getLevel() const;
@@ -97,6 +98,7 @@ public:
     int getMaxHpBuff() const;
     
     Skill* getSkill(int index) const;
+    virtual string getPersonality() const;  // 虚函数，派生类重写
 
     void setName(string name);
     void setHp(int hp);
@@ -114,7 +116,8 @@ public:
     void setTriggered(bool val);
     void setLikedGift(const string& gift);
     void setGiftReply(const string& reply, const string& desc);
-    
+    void setPersonality(const string& p);  // 设置性格描述
+
     void setSkill(int index, Skill* skill);
     
     void addAttackBuff(int value);

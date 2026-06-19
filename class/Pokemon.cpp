@@ -30,6 +30,7 @@ Pokemon::Pokemon()
     likedGift = "";
     giftReply = "";
     giftReplyDesc = "";
+    personality = "性格内敛，沉默寡言。";
     
     attackBuff = 0;
     defenseBuff = 0;
@@ -76,6 +77,7 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     this->likedGift = "";
     this->giftReply = "";
     this->giftReplyDesc = "";
+    this->personality = "性格内敛，沉默寡言。";
     
     attackBuff = 0;
     defenseBuff = 0;
@@ -204,6 +206,16 @@ string Pokemon::getGiftReply() const
 string Pokemon::getGiftReplyDesc() const
 {
     return giftReplyDesc;
+}
+
+string Pokemon::getPersonality() const
+{
+    return personality;
+}
+
+void Pokemon::setPersonality(const string& p)
+{
+    personality = p;
 }
 
 void Pokemon::showExpBar(int barWidth) const
@@ -740,6 +752,7 @@ void Pokemon::displayInfo() const
     cout << "===== " << name << " =====" << endl;
     levelSys.showExpBar();
     cout << "属性: " << element << endl;
+    cout << "性格: " << personality << endl;
     cout << "好感度: " << favorability << endl;
     cout << "生命值: " << hp << "/" << getEffectiveMaxHp() << endl;
     cout << "能量值: " << energy << "/" << maxEnergy << endl;
