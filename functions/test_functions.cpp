@@ -244,7 +244,7 @@ void testReplaceSkill(Pokemon* myPoke)
     }
 
     // 创建一个新技能用于测试
-    Skill* testSkill = new Skill("烈焰冲击", 8, "火", FIRE, 6, 4);
+    Skill* testSkill = new DefaultSkill("烈焰冲击", 8, "火", FIRE, 6, 4);
     replaceSkill(myPoke, testSkill);
 
     cout << "\n替换后技能：" << endl;

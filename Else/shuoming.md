@@ -20,13 +20,14 @@ Pokemon/
 ├── README.md             # 项目说明
 ├── class/                # 核心类目录
 │   ├── Backpack.h/cpp    # 背包系统（道具堆叠管理）
+│   ├── BuffEffect.h/cpp  # Buff效果抽象类（多态设计）
 │   ├── Dice.h/cpp        # 骰子类（随机数生成）
 │   ├── Element.h/cpp     # 属性系统（7种元素克制）
 │   ├── Event.h/cpp       # 事件系统（多态设计）
 │   ├── Map.h/cpp         # 地图类（15×16二维数组）
 │   ├── Player.h/cpp      # 玩家类（坐标、路径、背包）
 │   ├── Pokemon.h/cpp     # 宝可梦核心类
-│   ├── Skill.h/cpp       # 技能基类
+│   ├── Skill.h/cpp       # 技能抽象基类
 │   ├── item.h/cpp        # 道具系统
 │   ├── level.h/cpp       # 等级系统（经验值管理）
 │   ├── monster_derived.h/cpp  # 宝可梦派生类（7种）
@@ -456,33 +457,124 @@ bool EvolutionPack::use(Pokemon* target, UseScene scene) {
 }
 ```
 
-#### 3. 技能多态
+#### 3. 技能多态（抽象类设计）
 
-**基类定义**（[Skill.h:44](file:///C:/Users/17790/Desktop/Pokemon/class/Skill.h#L44)）：
+**抽象基类定义**（[Skill.h:8-45](file:///C:/Users/17790/Desktop/Pokemon/class/Skill.h#L8-L45)）：
 
 ```cpp
 class Skill {
 public:
-    virtual ~Skill() = default;  // 虚析构函数，支持多态删除
+    virtual int getDamage() const = 0;   // 纯虚函数：抽象类标志
+    virtual ~Skill() = default;          // 虚析构函数，支持多态删除
+};
+
+// DefaultSkill — 提供getDamage()的默认实现
+class DefaultSkill : public Skill {
+public:
+    DefaultSkill(string name, int pow, string elem, int elemId, int spCost, int eCost)
+        : Skill(name, pow, elem, elemId, spCost, eCost) {}
+    int getDamage() const override { return power; }  // 默认返回power
 };
 ```
 
-**多态调用**（[Pokemon.cpp:544-603](file:///C:/Users/17790/Desktop/Pokemon/class/Pokemon.cpp#L544-L603)）：
+**派生类继承**（[skill_derived.h](file:///C:/Users/17790/Desktop/Pokemon/class/skill_derived.h)）：
+
+```cpp
+class PowerBoost : public DefaultSkill {
+public:
+    PowerBoost() : DefaultSkill("力量增幅", 1, "-", 0, "增伤50%", 1, 2) {}
+};
+
+class MetalClaw : public DefaultSkill {
+public:
+    MetalClaw() : DefaultSkill("金属爪", 4, "金", 3, "金属性元素攻击") {}
+};
+```
+
+**多态调用**（[Pokemon.cpp](file:///C:/Users/17790/Desktop/Pokemon/class/Pokemon.cpp)）：
 
 ```cpp
 bool Pokemon::useSkill(int idx) {
-    Skill* sk = getSkill(idx);
+    Skill* sk = getSkill(idx);        // 基类指针
     if (!sk) return false;
     
-    energy -= sk->getEnergyCost();  // 统一调用基类接口
+    int damage = sk->getDamage();     // 动态绑定：根据实际类型调用对应getDamage()
+    energy -= sk->getEnergyCost();    // 统一调用基类接口
     
-    int buffType = sk->getBuffType();  // 根据具体技能类型处理不同效果
+    int buffType = sk->getBuffType();
     switch (buffType) {
         case 1: addDamageBoost(50); break;
         case 3: setShieldReduction(70); break;
         // ...
     }
     return true;
+}
+```
+
+#### 4. Buff效果多态（抽象类设计）
+
+**抽象基类定义**（[BuffEffect.h:8-27](file:///C:/Users/17790/Desktop/Pokemon/class/BuffEffect.h#L8-L27)）：
+
+```cpp
+class BuffEffect {
+public:
+    virtual ~BuffEffect() = default;
+    virtual void onRoundStart(Pokemon* target) = 0;   // 纯虚函数
+    virtual string getName() const = 0;               // 纯虚函数
+    virtual bool isExpired() const = 0;               // 纯虚函数
+    virtual void clear(Pokemon* target) = 0;          // 纯虚函数
+};
+```
+
+**派生类实现**（[BuffEffect.h:29-61](file:///C:/Users/17790/Desktop/Pokemon/class/BuffEffect.h#L29-L61)）：
+
+```cpp
+class DamageBoostBuff : public BuffEffect {
+    int boostValue;
+    int remainingRounds;
+public:
+    DamageBoostBuff(int value, int rounds)
+        : boostValue(value), remainingRounds(rounds) {}
+    void onRoundStart(Pokemon* target) override;
+    string getName() const override { return "力量增幅"; }
+    bool isExpired() const override { return remainingRounds <= 0; }
+    void clear(Pokemon* target) override;
+};
+
+class ShieldBuff : public BuffEffect {
+    int reductionValue;
+    int remainingRounds;
+public:
+    ShieldBuff(int value, int rounds)
+        : reductionValue(value), remainingRounds(rounds) {}
+    void onRoundStart(Pokemon* target) override;
+    string getName() const override { return "防御罩"; }
+    bool isExpired() const override { return remainingRounds <= 0; }
+    void clear(Pokemon* target) override;
+};
+```
+
+**多态调用**（[Pokemon.cpp:524-547](file:///C:/Users/17790/Desktop/Pokemon/class/Pokemon.cpp#L524-L547)）：
+
+```cpp
+void Pokemon::onRoundStart() {
+    // 使用BuffEffect多态管理：增伤buff
+    if (damageBoostBuff != nullptr) {
+        damageBoostBuff->onRoundStart(this);  // 动态绑定
+        if (damageBoostBuff->isExpired()) {
+            delete damageBoostBuff;
+            damageBoostBuff = nullptr;
+        }
+    }
+
+    // 使用BuffEffect多态管理：护盾buff
+    if (shieldBuff != nullptr) {
+        shieldBuff->onRoundStart(this);  // 动态绑定
+        if (shieldBuff->isExpired()) {
+            delete shieldBuff;
+            shieldBuff = nullptr;
+        }
+    }
 }
 ```
 

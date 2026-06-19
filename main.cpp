@@ -25,7 +25,7 @@ int main()
     myPoke->setSkill(0, new PowerBoost());       // 力量增幅（增伤50%，2回合）
     myPoke->setSkill(1, new DefenseShield());    // 防御罩（减免70%，1回合）
     myPoke->setSkill(2, new ElectroBall());      // 电光球（电属性技能）
-    myPoke->setSkill(3, new Skill("微笑", 0, "普通", NORMAL, 0, 0));  // 微笑（0伤害）
+    myPoke->setSkill(3, new DefaultSkill("微笑", 0, "普通", NORMAL, 0, 0));  // 微笑（0伤害）
 
     Player player(0, 0);
     player.setPokemon(myPoke);

@@ -22,11 +22,6 @@ Skill::Skill(string name, int cost, string elem, int pow, const string& desc, in
     : skillName(name), power(pow), element(elem), elemType(strToElemId(elem)), costSp(0), energyCost(cost),
       description(desc), buffType(buff), duration(dur) {}
 
-int Skill::getDamage() const
-{
-    return power;
-}
-
 int Skill::getPower() const
 {
     return power;

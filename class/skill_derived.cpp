@@ -17,17 +17,17 @@
 
 // 1. 能量回复: 消耗0 回复5能量 buffType=4 持续1回合
 EnergyRecover::EnergyRecover()
-    : Skill("能量回复", 0, "-", 0,
+    : DefaultSkill("能量回复", 0, "-", 0,
             "回复5点能量", 4, 1) {}
 
 // 2. 防御罩: 消耗1 本回合减免70%伤害 buffType=3 持续1回合（仅当前回合）
 DefenseShield::DefenseShield()
-    : Skill("防御罩", 1, "-", 0,
+    : DefaultSkill("防御罩", 1, "-", 0,
             "本回合减免70%伤害", 3, 1) {}
 
 // 3. 力量增幅: 消耗1 增伤50% buffType=1 持续2回合（当前+下回合）
 PowerBoost::PowerBoost()
-    : Skill("力量增幅", 1, "-", 0,
+    : DefaultSkill("力量增幅", 1, "-", 0,
             "增伤50%，持续2回合（当前回合+下回合）", 1, 2) {}
 
 
@@ -38,27 +38,27 @@ PowerBoost::PowerBoost()
 
 // 4. 拍打 — 钢甲卫
 Slap::Slap()
-    : Skill("拍打", 2, "普通", 2,
+    : DefaultSkill("拍打", 2, "普通", 2,
             "钢甲卫的普通拍打攻击") {}
 
 // 5. 针叶 — 翠叶灵
 NeedleLeaf::NeedleLeaf()
-    : Skill("针叶", 2, "普通", 2,
+    : DefaultSkill("针叶", 2, "普通", 2,
             "翠叶灵的针叶射击攻击") {}
 
 // 6. 水击 — 涟漪贝
 WaterStrike::WaterStrike()
-    : Skill("水击", 2, "普通", 2,
+    : DefaultSkill("水击", 2, "普通", 2,
             "涟漪贝的水流冲击攻击") {}
 
 // 7. 飞踢 — 炎蹄兽
 FlyingKick::FlyingKick()
-    : Skill("飞踢", 2, "普通", 2,
+    : DefaultSkill("飞踢", 2, "普通", 2,
             "炎蹄兽的火焰飞踢攻击") {}
 
 // 8. 熊爪 — 岩铠熊
 BearClaw::BearClaw()
-    : Skill("熊爪", 2, "普通", 2,
+    : DefaultSkill("熊爪", 2, "普通", 2,
             "岩铠熊的利爪攻击") {}
 
 
@@ -69,32 +69,32 @@ BearClaw::BearClaw()
 
 //  9. 金属爪 — 金属性
 MetalClaw::MetalClaw()
-    : Skill("金属爪", 4, "金", 3,
+    : DefaultSkill("金属爪", 4, "金", 3,
             "金属性元素攻击") {}
 
 // 10. 藤鞭 — 木属性
 VineWhip::VineWhip()
-    : Skill("藤鞭", 4, "木", 3,
+    : DefaultSkill("藤鞭", 4, "木", 3,
             "木属性元素攻击") {}
 
 // 11. 天洪 — 水属性
 Flood::Flood()
-    : Skill("天洪", 4, "水", 3,
+    : DefaultSkill("天洪", 4, "水", 3,
             "水属性元素攻击") {}
 
 // 12. 火焰拳 — 火属性
 FirePunch::FirePunch()
-    : Skill("火焰拳", 4, "火", 3,
+    : DefaultSkill("火焰拳", 4, "火", 3,
             "火属性元素攻击") {}
 
 // 13. 泥巴炸弹 — 土属性
 MudBomb::MudBomb()
-    : Skill("泥巴炸弹", 4, "土", 3,
+    : DefaultSkill("泥巴炸弹", 4, "土", 3,
             "土属性元素攻击") {}
 
 // 14. 电光球 — 电属性
 ElectroBall::ElectroBall()
-    : Skill("电光球", 4, "电", 3,
+    : DefaultSkill("电光球", 4, "电", 3,
             "电属性元素攻击") {}
 
 
@@ -105,17 +105,17 @@ ElectroBall::ElectroBall()
 
 // 15. 暗影拳: 消耗2 普通属性 伤害3
 ShadowPunch::ShadowPunch()
-    : Skill("暗影拳", 2, "普通", 3,
+    : DefaultSkill("暗影拳", 2, "普通", 3,
             "暗影守卫的普通暗影拳击") {}
 
 // 16. 恶之波动: 消耗3 暗属性 伤害4
 DarkWave::DarkWave()
-    : Skill("恶之波动", 3, "暗", 4,
+    : DefaultSkill("恶之波动", 3, "暗", 4,
             "暗属性波动攻击") {}
 
 // 17. 黑夜魔影: 消耗7 暗属性 伤害6
 NightShade::NightShade()
-    : Skill("黑夜魔影", 7, "暗", 6,
+    : DefaultSkill("黑夜魔影", 7, "暗", 6,
             "暗属性强力魔影攻击") {}
 
 
@@ -126,21 +126,21 @@ NightShade::NightShade()
 
 // 18. 龙息: 消耗2 普通属性 伤害3
 DragonBreath::DragonBreath()
-    : Skill("龙息", 2, "普通", 3,
+    : DefaultSkill("龙息", 2, "普通", 3,
             "混沌龙的普通龙息攻击") {}
 
 // 19. 毁灭爪击: 消耗5 混沌属性 伤害5
 DestructiveClaw::DestructiveClaw()
-    : Skill("毁灭爪击", 5, "混沌", 5,
+    : DefaultSkill("毁灭爪击", 5, "混沌", 5,
             "混沌属性强力爪击") {}
 
 // 20. 混沌波动: 消耗7 混沌属性 伤害6
 ChaosWave::ChaosWave()
-    : Skill("混沌波动", 7, "混沌", 6,
+    : DefaultSkill("混沌波动", 7, "混沌", 6,
             "混沌属性波动攻击") {}
 
 // 21. 龙威: 消耗7 混沌属性 伤害6
 //     效果: 清空玩家全部临时百分比增益 buffType=6(敌方减益) 持续2回合
 DragonMight::DragonMight()
-    : Skill("龙威", 7, "混沌", 6,
+    : DefaultSkill("龙威", 7, "混沌", 6,
             "混沌龙威，清空玩家全部临时百分比增益", 6, 2) {}

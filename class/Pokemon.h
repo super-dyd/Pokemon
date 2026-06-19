@@ -5,6 +5,7 @@
 #include "Skill.h"
 #include "level.h"
 #include "Element.h"
+#include "BuffEffect.h"
 
 using namespace std;
 
@@ -43,9 +44,11 @@ private:
     
     // === 比例Buff系统 ===
     int damageBoost;      // 增伤比例（百分比，如50表示+50%）
-    int damageBoostLeft;   // 增伤剩余回合
     int shieldReduction;   // 护盾减免比例（百分比，如70表示-70%）
-    int shieldLeft;        // 护盾剩余回合
+
+    // Buff效果抽象类指针（多态管理）
+    BuffEffect* damageBoostBuff;  // 增伤Buff效果
+    BuffEffect* shieldBuff;       // 护盾Buff效果
     
     // === 属性瓶百分比加成（StatBottle）===
     double atkScale;        // 攻击百分比加成（1.0=无加成）

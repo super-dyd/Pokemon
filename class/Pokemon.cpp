@@ -7,10 +7,10 @@ Skill* Pokemon::defaultSkills[4];
 
 void Pokemon::initDefaultSkills()
 {
-    defaultSkills[0] = new Skill("跳个舞", 0, "普通", NORMAL, 0, 0);
-    defaultSkills[1] = new Skill("讲个笑话", 0, "普通", NORMAL, 0, 0);
-    defaultSkills[2] = new Skill("微笑", 0, "普通", NORMAL, 0, 0);
-    defaultSkills[3] = new Skill("发呆", 0, "普通", NORMAL, 0, 0);
+    defaultSkills[0] = new DefaultSkill("跳个舞", 0, "普通", NORMAL, 0, 0);
+    defaultSkills[1] = new DefaultSkill("讲个笑话", 0, "普通", NORMAL, 0, 0);
+    defaultSkills[2] = new DefaultSkill("微笑", 0, "普通", NORMAL, 0, 0);
+    defaultSkills[3] = new DefaultSkill("发呆", 0, "普通", NORMAL, 0, 0);
 }
 
 Pokemon::Pokemon()
@@ -38,9 +38,9 @@ Pokemon::Pokemon()
     maxHpBuff = 0;
     
     damageBoost = 0;
-    damageBoostLeft = 0;
     shieldReduction = 0;
-    shieldLeft = 0;
+    damageBoostBuff = nullptr;
+    shieldBuff = nullptr;
 
     atkScale = 1.0;
     defScale = 1.0;
@@ -57,7 +57,7 @@ Pokemon::Pokemon()
         skills[i] = defaultSkills[i];
     }
     
-    energyRecoverSkill = new Skill("能量回复", 0, "-", 0, "回复5点能量", 4, 1);
+    energyRecoverSkill = new DefaultSkill("能量回复", 0, "-", 0, "回复5点能量", 4, 1);
 }
 
 Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAtk, int baseDef, int baseSpeed, string element)
@@ -85,9 +85,9 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
     maxHpBuff = 0;
     
     damageBoost = 0;
-    damageBoostLeft = 0;
     shieldReduction = 0;
-    shieldLeft = 0;
+    damageBoostBuff = nullptr;
+    shieldBuff = nullptr;
 
     atkScale = 1.0;
     defScale = 1.0;
@@ -104,7 +104,7 @@ Pokemon::Pokemon(string name, int initLv, int baseEne, int baseHpVal, int baseAt
         skills[i] = defaultSkills[i];
     }
     
-    energyRecoverSkill = new Skill("能量回复", 0, "-", 0, "回复5点能量", 4, 1);
+    energyRecoverSkill = new DefaultSkill("能量回复", 0, "-", 0, "回复5点能量", 4, 1);
 }
 
 void Pokemon::refreshAllAttributes()
@@ -126,6 +126,8 @@ Pokemon::~Pokemon()
     {
         skills[i] = nullptr;
     }
+    delete damageBoostBuff;
+    delete shieldBuff;
 }
 
 string Pokemon::getName() const
@@ -372,9 +374,11 @@ void Pokemon::resetAllBuffs()
     speedBuff = 0;
     maxHpBuff = 0;
     damageBoost = 0;
-    damageBoostLeft = 0;
     shieldReduction = 0;
-    shieldLeft = 0;
+    delete damageBoostBuff;
+    damageBoostBuff = nullptr;
+    delete shieldBuff;
+    shieldBuff = nullptr;
 }
 
 // ==================== 比例Buff系统实现 ====================
@@ -386,7 +390,7 @@ int Pokemon::getDamageBoost() const
 
 int Pokemon::getDamageBoostLeft() const
 {
-    return damageBoostLeft;
+    return (damageBoostBuff != nullptr) ? 1 : 0;  // BuffEffect管理回合，简化返回
 }
 
 int Pokemon::getShieldReduction() const
@@ -396,7 +400,7 @@ int Pokemon::getShieldReduction() const
 
 int Pokemon::getShieldLeft() const
 {
-    return shieldLeft;
+    return (shieldBuff != nullptr) ? 1 : 0;  // BuffEffect管理回合，简化返回
 }
 
 void Pokemon::setDamageBoost(int value)
@@ -420,13 +424,15 @@ void Pokemon::setShieldReduction(int value)
 void Pokemon::clearDamageBoost()
 {
     damageBoost = 0;
-    damageBoostLeft = 0;
+    delete damageBoostBuff;
+    damageBoostBuff = nullptr;
 }
 
 void Pokemon::clearShield()
 {
     shieldReduction = 0;
-    shieldLeft = 0;
+    delete shieldBuff;
+    shieldBuff = nullptr;
 }
 
 // 龙威效果：清除所有百分比buff（增伤、护盾）
@@ -521,33 +527,25 @@ int Pokemon::getBaseMaxEne() const { return baseMaxEne; }
 // 防御罩：使用后持续1回合（仅当前回合），1次onRoundStart后清除
 void Pokemon::onRoundStart()
 {
-    // 增伤buff回合减少
-    if (damageBoostLeft > 0)
+    // 使用BuffEffect多态管理：增伤buff回合减少
+    if (damageBoostBuff != nullptr)
     {
-        damageBoostLeft--;
-        if (damageBoostLeft == 0)
+        damageBoostBuff->onRoundStart(this);
+        if (damageBoostBuff->isExpired())
         {
-            damageBoost = 0;
-            cout << " " << name << " 的增伤效果消失了。" << endl;
-        }
-        else
-        {
-            cout << " " << name << " 增伤效果剩余 " << damageBoostLeft << " 回合。" << endl;
+            delete damageBoostBuff;
+            damageBoostBuff = nullptr;
         }
     }
-    
-    // 护盾buff回合减少
-    if (shieldLeft > 0)
+
+    // 使用BuffEffect多态管理：护盾buff回合减少
+    if (shieldBuff != nullptr)
     {
-        shieldLeft--;
-        if (shieldLeft == 0)
+        shieldBuff->onRoundStart(this);
+        if (shieldBuff->isExpired())
         {
-            shieldReduction = 0;
-            cout << " " << name << " 的护盾消失了。" << endl;
-        }
-        else
-        {
-            cout << " " << name << " 护盾剩余 " << shieldLeft << " 回合。" << endl;
+            delete shieldBuff;
+            shieldBuff = nullptr;
         }
     }
 }
@@ -591,13 +589,15 @@ bool Pokemon::useSkill(int idx)
     {
         case 1:  // 增伤buff（如力量增幅：持续2回合，包含当前回合和下回合）
             addDamageBoost(50);
-            damageBoostLeft = buffDuration;
+            delete damageBoostBuff;
+            damageBoostBuff = new DamageBoostBuff(50, buffDuration);
             cout << " → 获得增伤效果！伤害+" << 50 << "%，持续" << buffDuration << "回合" << endl;
             break;
-            
+
         case 3:  // 护盾buff（如防御罩：仅当前回合有效）
             setShieldReduction(70);
-            shieldLeft = buffDuration;
+            delete shieldBuff;
+            shieldBuff = new ShieldBuff(70, buffDuration);
             cout << " → 获得护盾效果！伤害减免" << 70 << "%，持续" << buffDuration << "回合" << endl;
             break;
             
