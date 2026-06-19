@@ -4,6 +4,7 @@
 #include "../class/Player.h"
 #include <iostream>
 #include <cstdlib>
+#include <stdexcept>
 
 using namespace std;
 
@@ -50,14 +51,21 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
     
     int skillIdx = x - 1;
     
-    if (!atk.useSkill(skillIdx))
-    {
-        return false;
-    }
-    
-    if (atk.getSkill(skillIdx)->getPower() > 0)
-    {
-        def.takeDamageFrom(&atk, skillIdx);
+    try {
+        if (!atk.useSkill(skillIdx))
+        {
+            return false;
+        }
+        
+        Skill* sk = atk.getSkill(skillIdx);
+        if (sk && sk->getPower() > 0)
+        {
+            def.takeDamageFrom(&atk, skillIdx);
+        }
+    } catch (const std::out_of_range& e) {
+        cout << "获取技能异常：" << e.what() << endl;
+    } catch (const std::runtime_error& e) {
+        cout << "伤害计算异常：" << e.what() << endl;
     }
     
     return def.isDead();
@@ -71,28 +79,40 @@ bool oneRoundAI(Pokemon& atk, Pokemon& def)
         atk.useEnergyRecover();
         return def.isDead();
     }
-    
+
     int x = rand() % 4;
     int attempts = 0;
-    
-    while (!atk.useSkill(x) && attempts < 10)
+
+    while (attempts < 10)
     {
+        try {
+            if (atk.useSkill(x)) break;
+        } catch (const std::out_of_range& e) {
+            cout << "AI技能索引异常：" << e.what() << endl;
+        }
         x = rand() % 4;
         attempts++;
     }
-    
+
     if (attempts >= 10)
     {
         cout << " " << atk.getName() << " 能量耗尽，使用能量回复！" << endl;
         atk.useEnergyRecover();
         return def.isDead();
     }
-    
-    if (atk.getSkill(x)->getPower() > 0)
-    {
-        def.takeDamageFrom(&atk, x);
+
+    try {
+        Skill* sk = atk.getSkill(x);
+        if (sk && sk->getPower() > 0)
+        {
+            def.takeDamageFrom(&atk, x);
+        }
+    } catch (const std::out_of_range& e) {
+        cout << "AI获取技能异常：" << e.what() << endl;
+    } catch (const std::runtime_error& e) {
+        cout << "伤害计算异常：" << e.what() << endl;
     }
-    
+
     return def.isDead();
 }
 

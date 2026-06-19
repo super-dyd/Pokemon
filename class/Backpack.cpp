@@ -2,6 +2,7 @@
 #include "Pokemon.h"
 #include <iostream>
 #include <algorithm>
+#include <stdexcept>
 using namespace std;
 
 Backpack::Backpack() {}
@@ -111,8 +112,11 @@ bool Backpack::isEmpty() const
 
 Item* Backpack::getItem(int index) const
 {
-    if (index < 0 || index >= (int)itemOrder.size())
-        return nullptr;
+    // 异常处理：索引越界检查
+    if (index < 0 || index >= (int)itemOrder.size()) {
+        throw std::out_of_range("背包索引越界！索引：" + std::to_string(index)
+            + "，有效范围：0-" + std::to_string(itemOrder.size() - 1));
+    }
     return itemsMap.at(itemOrder[index]).item;
 }
 
@@ -126,10 +130,10 @@ int Backpack::getItemCount(int index) const
 // === 使用 ===
 bool Backpack::useItem(int index, Pokemon* target, UseScene scene)
 {
-    if (index < 0 || index >= (int)itemOrder.size())
-    {
-        cout << "[背包] 索引无效！" << endl;
-        return false;
+    // 异常处理：索引越界检查
+    if (index < 0 || index >= (int)itemOrder.size()) {
+        throw std::out_of_range("背包索引越界！索引：" + std::to_string(index)
+            + "，有效范围：0-" + std::to_string(itemOrder.size() - 1));
     }
     Item* item = getItem(index);
     if (!item) return false;

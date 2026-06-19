@@ -7,15 +7,14 @@ using namespace std;
 // ==================== DamageBoostBuff ====================
 void DamageBoostBuff::onRoundStart(Pokemon* target)
 {
-    remainingRounds--;
-    if (remainingRounds == 0)
+    if (remainingRounds <= 0)
     {
-        target->clearDamageBoost();
         cout << " " << target->getName() << " 的增伤效果消失了。" << endl;
     }
     else
     {
         cout << " " << target->getName() << " 增伤效果剩余 " << remainingRounds << " 回合。" << endl;
+        remainingRounds--;
     }
 }
 
@@ -27,15 +26,14 @@ void DamageBoostBuff::clear(Pokemon* target)
 // ==================== ShieldBuff ====================
 void ShieldBuff::onRoundStart(Pokemon* target)
 {
-    remainingRounds--;
-    if (remainingRounds == 0)
+    if (remainingRounds <= 0)
     {
-        target->clearShield();
         cout << " " << target->getName() << " 的护盾消失了。" << endl;
     }
     else
     {
-        cout << " " << target->getName() << " 护盾剩余 " << remainingRounds << " 回合。" << endl;
+        cout << " " << target->getName() << " 护盾效果持续中..." << endl;
+        remainingRounds--;
     }
 }
 

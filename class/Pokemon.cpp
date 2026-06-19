@@ -1,6 +1,7 @@
 #include "Pokemon.h"
 #include <iostream>
 #include <cmath>
+#include <stdexcept>
 #include "Element.h"
 
 Skill* Pokemon::defaultSkills[4];
@@ -533,6 +534,7 @@ void Pokemon::onRoundStart()
         damageBoostBuff->onRoundStart(this);
         if (damageBoostBuff->isExpired())
         {
+            damageBoostBuff->clear(this);
             delete damageBoostBuff;
             damageBoostBuff = nullptr;
         }
@@ -544,6 +546,7 @@ void Pokemon::onRoundStart()
         shieldBuff->onRoundStart(this);
         if (shieldBuff->isExpired())
         {
+            shieldBuff->clear(this);
             delete shieldBuff;
             shieldBuff = nullptr;
         }
@@ -631,7 +634,15 @@ bool Pokemon::useEnergyRecover()
 void Pokemon::takeDamageFrom(Pokemon* attacker, int skillIdx)
 {
     if (!attacker) return;
-    Skill* sk = attacker->getSkill(skillIdx);
+
+    // 异常处理：技能索引合法性检查
+    Skill* sk = nullptr;
+    try {
+        sk = attacker->getSkill(skillIdx);
+    } catch (const std::out_of_range& e) {
+        cout << "错误：" << e.what() << endl;
+        return;
+    }
     if (!sk) return;
 
     int Lv = attacker->getLevel();
@@ -640,6 +651,12 @@ void Pokemon::takeDamageFrom(Pokemon* attacker, int skillIdx)
     int def = this->defense;
     int atkElem = sk->getElemType();
     int defElem = this->elementId;
+
+    // 异常处理：防御值为0时抛出运行时错误（避免除零）
+    if (def <= 0) {
+        throw std::runtime_error("防御值异常：" + this->name +
+            " 防御=" + std::to_string(def) + "，防御值必须大于0");
+    }
 
     // 基础伤害 = floor(((2*Lv/5+2)*威力*攻击/防御/50)+2)
     double baseDmg = ((2.0 * Lv / 5.0 + 2.0) * power * atk * 1.0 / def / 50.0) + 2.0;
@@ -787,25 +804,26 @@ void Pokemon::displayInfo() const
 
 Skill* Pokemon::getSkill(int index) const
 {
-    if (index >= 0 && index < 4)
-    {
-        return skills[index];
+    // 异常处理：索引越界检查
+    if (index < 0 || index >= 4) {
+        throw std::out_of_range("技能索引越界！索引：" + std::to_string(index) + "，有效范围：0-3");
     }
-    return nullptr;
+    return skills[index];
 }
 
 void Pokemon::setSkill(int index, Skill* skill)
 {
-    if (index >= 0 && index < 4)
+    // 异常处理：索引越界检查
+    if (index < 0 || index >= 4) {
+        throw std::out_of_range("技能索引越界！索引：" + std::to_string(index) + "，有效范围：0-3");
+    }
+    if (skill == nullptr)
     {
-        if (skill == nullptr)
-        {
-            skills[index] = defaultSkills[index];
-        }
-        else
-        {
-            skills[index] = skill;
-        }
+        skills[index] = defaultSkills[index];
+    }
+    else
+    {
+        skills[index] = skill;
     }
 }
 

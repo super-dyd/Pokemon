@@ -586,6 +586,90 @@ void Pokemon::onRoundStart() {
 
 ---
 
+### ◈ 异常处理：捕获并处理运行时错误
+
+项目实现了完整的异常处理体系，保证程序的稳定性与容错性：
+
+#### 1. 技能索引越界检查
+
+**抛出异常**（[Pokemon.cpp:788-795](file:///C:/Users/17790/Desktop/Pokemon/class/Pokemon.cpp#L788-L795)）：
+
+```cpp
+Skill* Pokemon::getSkill(int index) const
+{
+    // 异常处理：索引越界检查
+    if (index < 0 || index >= 4) {
+        throw std::out_of_range("技能索引越界！索引：" + std::to_string(index) + "，有效范围：0-3");
+    }
+    return skills[index];
+}
+```
+
+#### 2. 背包访问越界检查
+
+**抛出异常**（[Backpack.cpp:113-121](file:///C:/Users/17790/Desktop/Pokemon/class/Backpack.cpp#L113-L121)）：
+
+```cpp
+Item* Backpack::getItem(int index) const
+{
+    // 异常处理：索引越界检查
+    if (index < 0 || index >= (int)itemOrder.size()) {
+        throw std::out_of_range("背包索引越界！索引：" + std::to_string(index)
+            + "，有效范围：0-" + std::to_string(itemOrder.size() - 1));
+    }
+    return itemsMap.at(itemOrder[index]).item;
+}
+```
+
+#### 3. 伤害计算除零保护
+
+**抛出异常**（[Pokemon.cpp:653-657](file:///C:/Users/17790/Desktop/Pokemon/class/Pokemon.cpp#L653-L657)）：
+
+```cpp
+// 异常处理：防御值为0时抛出运行时错误（避免除零）
+if (def <= 0) {
+    throw std::runtime_error("防御值异常：" + this->name +
+        " 防御=" + std::to_string(def) + "，防御值必须大于0");
+}
+```
+
+#### 4. 顶层异常处理架构
+
+**多层级捕获**（[main.cpp:157-188](file:///C:/Users/17790/Desktop/Pokemon/main.cpp#L157-L188)）：
+
+```cpp
+try {
+    // 游戏主循环...
+} catch (const std::out_of_range& e) {
+    // 越界异常：索引越界、坐标越界等
+    handleException(e);
+    cerr << "建议：检查数组/容器访问是否越界" << endl;
+} catch (const std::invalid_argument& e) {
+    // 无效参数异常：非法输入参数
+    handleException(e);
+} catch (const std::runtime_error& e) {
+    // 运行时异常：除零错误、内存错误等
+    handleException(e);
+} catch (const std::bad_alloc& e) {
+    // 内存分配失败
+    cerr << "内存分配失败！" << endl;
+} catch (const std::exception& e) {
+    // 其他标准异常
+    handleException(e);
+} catch (...) {
+    // 未知异常（所有异常的兜底捕获）
+    cerr << "发生了未知的严重错误！" << endl;
+}
+```
+
+**异常处理的优势**：
+- **稳定性**：程序遇到错误不会崩溃，而是优雅地输出错误信息
+- **可追溯性**：异常信息包含详细上下文（对象名、索引值、合法范围）
+- **分级处理**：不同类型异常有针对性处理策略
+- **容错性**：战斗系统中的技能使用和伤害计算都有try-catch保护
+
+---
+
 ## 开发说明
 
 - 所有头文件通过 `all_h.h` 统一引用
