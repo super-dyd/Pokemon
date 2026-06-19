@@ -760,7 +760,32 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
             cout << "[系统] 获得了 " << giftReply << "！" << endl;
             cout << "[效果] " << giftReplyDesc << endl;
 
-            // TODO: 应用回礼效果（如永久防御+3等）
+            // 解析并应用回礼效果（永久加成到base属性）
+            if (giftReplyDesc.find("防御+") != string::npos)
+            {
+                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("防御+") + 3));
+                player.setBaseDef(player.getBaseDef() + val);
+                cout << "  " << player.getName() << " 的基础防御永久+" << val << "！" << endl;
+            }
+            if (giftReplyDesc.find("攻击力+") != string::npos)
+            {
+                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("攻击力+") + 4));
+                player.setBaseAtk(player.getBaseAtk() + val);
+                cout << "  " << player.getName() << " 的基础攻击力永久+" << val << "！" << endl;
+            }
+            if (giftReplyDesc.find("速度+") != string::npos)
+            {
+                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("速度+") + 3));
+                player.setBaseSpeed(player.getBaseSpeed() + val);
+                cout << "  " << player.getName() << " 的基础速度永久+" << val << "！" << endl;
+            }
+            if (giftReplyDesc.find("HP+") != string::npos)
+            {
+                int val = stoi(giftReplyDesc.substr(giftReplyDesc.find("HP+") + 3));
+                player.setBaseHp(player.getBaseHp() + val);
+                cout << "  " << player.getName() << " 的基础HP永久+" << val << "！" << endl;
+            }
+            player.refreshAllAttributes();
         }
 
         return true;  // 攻略成功

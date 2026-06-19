@@ -153,10 +153,11 @@ void EncounterGold::Trigger(Player& player) {
     {
         // 攻略成功，获得经验值
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        gainExp(*playerPoke, enemy);
     }
     else
     {
-        // 战斗
+        // 战斗（battle函数内部会处理经验值）
         battle(*playerPoke, enemy, player.getBackpack());
         if (playerPoke->isDead())
         {
@@ -164,9 +165,6 @@ void EncounterGold::Trigger(Player& player) {
             return;
         }
     }
-
-    // 无论攻略成功还是战斗获胜，都获得经验值
-    gainExp(*playerPoke, enemy);
 
     // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【金属爪】技能！" << endl;
@@ -203,6 +201,7 @@ void EncounterWood::Trigger(Player& player) {
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        gainExp(*playerPoke, enemy);
     }
     else
     {
@@ -213,8 +212,6 @@ void EncounterWood::Trigger(Player& player) {
             return;
         }
     }
-
-    gainExp(*playerPoke, enemy);
 
     // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【藤鞭】技能！" << endl;
@@ -251,6 +248,7 @@ void EncounterWater::Trigger(Player& player) {
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        gainExp(*playerPoke, enemy);
     }
     else
     {
@@ -261,8 +259,6 @@ void EncounterWater::Trigger(Player& player) {
             return;
         }
     }
-
-    gainExp(*playerPoke, enemy);
 
     // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【天洪】技能！" << endl;
@@ -299,6 +295,7 @@ void EncounterFire::Trigger(Player& player) {
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        gainExp(*playerPoke, enemy);
     }
     else
     {
@@ -309,8 +306,6 @@ void EncounterFire::Trigger(Player& player) {
             return;
         }
     }
-
-    gainExp(*playerPoke, enemy);
 
     // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【火焰拳】技能！" << endl;
@@ -347,6 +342,7 @@ void EncounterEarth::Trigger(Player& player) {
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        gainExp(*playerPoke, enemy);
     }
     else
     {
@@ -357,8 +353,6 @@ void EncounterEarth::Trigger(Player& player) {
             return;
         }
     }
-
-    gainExp(*playerPoke, enemy);
 
     // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【泥巴炸弹】技能！" << endl;
