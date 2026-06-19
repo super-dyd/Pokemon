@@ -554,8 +554,28 @@ functions/F_all.cpp
 开始 → 玩家回合 → AI回合 → 检查死亡 → 循环/结束
 
 【文件依赖】
-- 头文件：class/Pokemon.h
+- 头文件：class/Pokemon.h, functions/F_all.h
 - 标准库：iostream, cstdlib
+
+【新增函数】
+
+4. void pause()
+   - 参数：无
+   - 返回：无
+   - 功能：
+     - 打印 "按回车键继续..."
+     - 等待玩家按下回车键
+     - 用于控制节奏，避免信息一次性打印完
+
+5. char gameMenu(Player& player, Backpack* backpack)
+   - 参数：player=玩家对象，backpack=背包指针（可为空）
+   - 返回：玩家选择的指令（大写 R/B/Q）
+   - 功能：
+     - 显示游戏菜单：r-前进、b-背包、q-退出
+     - 支持大小写输入（r/R、b/B、q/Q）
+     - 输入无效则循环提示
+     - 选择 'b' 时显示背包内容并暂停
+     - 选择 'r' 或 'q' 直接返回
 
 ========================================
         Dialogue.h/cpp 对话系统

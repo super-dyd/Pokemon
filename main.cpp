@@ -73,9 +73,9 @@ int main()
     cout << "===== 掷骰子走格子游戏 =====" << endl;
     cout << "○ = 你的位置  ■ = 普通格子  ! = 事件点" << endl;
     cout << "输入 r + 回车 = 掷骰子" << endl;
+    cout << "输入 b + 回车 = 打开背包" << endl;
     cout << "输入 q + 回车 = 退出游戏" << endl << endl;
 
-    // 记录地图上显示的玩家位置（用于必遇事件回退时清除）
     int displayedX = player.getX();
     int displayedY = player.getY();
 
@@ -83,20 +83,13 @@ int main()
     {
         map.print();
 
-        cout << "请输入指令(r/q)：";
-        string input;
-        getline(cin, input);
+        char cmd = gameMenu(player, bp);
 
-        char cmd = '\0';
-        if (!input.empty()) {
-            cmd = input[0];
-        }
-
-        if (cmd == 'q' || cmd == 'Q') {
+        if (cmd == 'Q') {
             cout << "游戏结束！" << endl;
             break;
         }
-        else if (cmd == 'r' || cmd == 'R') {
+        else if (cmd == 'R') {
             // 1. 清除地图上当前显示的玩家位置
             map.clearPlayerMark(displayedX, displayedY);
 
@@ -133,9 +126,6 @@ int main()
                 cout << "恭喜你到达终点！游戏结束！" << endl;
                 break;
             }
-        }
-        else {
-            cout << "输入错误！请输入 r 或 q！" << endl;
         }
     }
 

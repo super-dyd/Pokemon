@@ -1,6 +1,7 @@
 #include "F_all.h"
 #include "../class/item.h"
 #include "../class/Backpack.h"
+#include "../class/Player.h"
 #include <iostream>
 #include <cstdlib>
 
@@ -141,4 +142,50 @@ void battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
         cout << ai.getName() << " 倒下了！" << endl;
         cout << "你赢了！" << endl;
     }
+}
+
+void pause()
+{
+    cout << "按回车键继续...";
+    cin.get();
+}
+
+char gameMenu(Player& player, Backpack* backpack)
+{
+    char choice;
+    while (true)
+    {
+        cout << "\n===== 游戏菜单 =====" << endl;
+        cout << "r - 前进（掷骰子）" << endl;
+        cout << "b - 打开背包" << endl;
+        cout << "q - 退出游戏" << endl;
+        cout << "---------------------" << endl;
+        cout << "请输入指令：";
+        
+        cin >> choice;
+        cin.ignore(1000, '\n');
+        
+        choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
+        
+        if (choice == 'R' || choice == 'B' || choice == 'Q')
+            break;
+        
+        cout << "输入无效，请输入 r、b 或 q！" << endl;
+    }
+    
+    if (choice == 'B')
+    {
+        if (backpack)
+        {
+            cout << "\n===== 背包 =====" << endl;
+            backpack->display();
+        }
+        else
+        {
+            cout << "\n[背包] 背包为空！" << endl;
+        }
+        pause();
+    }
+    
+    return choice;
 }
