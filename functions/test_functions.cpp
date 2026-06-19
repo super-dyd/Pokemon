@@ -227,3 +227,32 @@ void testDerivedMonsters()
     cout << "    三场战斗测试完成" << endl;
     cout << "========================================\n" << endl;
 }
+
+// ==================== 技能替换功能测试 ====================
+void testReplaceSkill(Pokemon* myPoke)
+{
+    cout << "\n========================================" << endl;
+    cout << "    技能替换功能测试" << endl;
+    cout << "========================================\n" << endl;
+
+    cout << "当前技能：" << endl;
+    for (int i = 0; i < 4; i++)
+    {
+        Skill* sk = myPoke->getSkill(i);
+        if (sk)
+            cout << " [" << i << "] " << sk->getName() << endl;
+    }
+
+    // 创建一个新技能用于测试
+    Skill* testSkill = new Skill("烈焰冲击", 8, "火", FIRE, 6, 4);
+    replaceSkill(myPoke, testSkill);
+
+    cout << "\n替换后技能：" << endl;
+    for (int i = 0; i < 4; i++)
+    {
+        Skill* sk = myPoke->getSkill(i);
+        if (sk)
+            cout << " [" << i << "] " << sk->getName() << endl;
+    }
+    pause();
+}

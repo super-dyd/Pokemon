@@ -262,3 +262,112 @@ void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene)
         pause();
     }
 }
+
+void replaceSkill(Pokemon* pokemon, Skill* newSkill)
+{
+    if (!pokemon || !newSkill)
+        return;
+
+    cout << "\n===== 技能替换 =====" << endl;
+    cout << "新技能：" << newSkill->getName() << endl;
+    cout << "  属性: " << newSkill->getElement() << " | 威力: " << newSkill->getDamage() 
+         << " | 能量消耗: " << newSkill->getEnergyCost() << endl;
+    if (!newSkill->getDescription().empty())
+        cout << "  " << newSkill->getDescription() << endl;
+
+    while (true)
+    {
+        int emptySlot = -1;
+        for (int i = 0; i < 4; i++)
+        {
+            if (!pokemon->getSkill(i))
+            {
+                emptySlot = i;
+                break;
+            }
+        }
+
+        if (emptySlot != -1)
+        {
+            cout << "\n技能栏有空位，直接添加！" << endl;
+            delete pokemon->getSkill(emptySlot);
+            pokemon->setSkill(emptySlot, newSkill);
+            return;
+        }
+
+        cout << "\n技能栏已满，当前技能：" << endl;
+        for (int i = 0; i < 4; i++)
+        {
+            Skill* sk = pokemon->getSkill(i);
+            if (sk)
+                cout << " [" << i << "] " << sk->getName() << " - 威力:" << sk->getDamage() 
+                     << " 属性:" << sk->getElement() << " 消耗:" << sk->getEnergyCost() << endl;
+        }
+
+        char choice;
+        while (true)
+        {
+            cout << "\n是否替换现有技能？(Y/N)：";
+            cin >> choice;
+            cin.ignore(1000, '\n');
+            choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
+            if (choice == 'Y' || choice == 'N')
+                break;
+            cout << "输入无效，请输入 Y 或 N！" << endl;
+        }
+
+        if (choice == 'N')
+        {
+            delete newSkill;
+            cout << "[技能] 已取消替换。" << endl;
+            return;
+        }
+
+        while (true)
+        {
+            cout << "\n请输入要替换的技能编号 (0-3)，或输入其他退出：";
+            string input;
+            getline(cin, input);
+            
+            if (input.empty())
+            {
+                cout << "[技能] 已取消替换。" << endl;
+                break;
+            }
+
+            bool isValid = true;
+            int index = -1;
+            try {
+                index = stoi(input);
+            }
+            catch (...) {
+                isValid = false;
+            }
+
+            if (!isValid || index < 0 || index >= 4 || !pokemon->getSkill(index))
+            {
+                cout << "[技能] 已取消替换。" << endl;
+                break;
+            }
+
+            Skill* oldSkill = pokemon->getSkill(index);
+            cout << "\n确定要把 [" << index << "] " << oldSkill->getName() 
+                 << " 换成 " << newSkill->getName() << " 吗？(Y/N)：";
+            cin >> choice;
+            cin.ignore(1000, '\n');
+            choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
+
+            if (choice == 'Y')
+            {
+                delete oldSkill;
+                pokemon->setSkill(index, newSkill);
+                cout << "[技能] 替换成功！" << endl;
+                return;
+            }
+            else
+            {
+                cout << "[技能] 已取消替换。" << endl;
+            }
+        }
+    }
+}
