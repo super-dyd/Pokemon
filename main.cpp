@@ -50,41 +50,21 @@ int main()
 
     Map map;
 
-    // ==================== 第一行全部改为增益事件（测试） ====================
-    // (0, 0) 增益
-    map.setEvent(0, 0, new BuffEvent(0, 0,
-        "治愈温泉：你发现一处冒着热气的温泉，泡了个澡，恢复了体力！",
-        BUFF_HEAL_FULL));
-    // (3, 0) 增益
-    map.setEvent(3, 0, new BuffEvent(3, 0,
-        "力量果实：路边长了一颗发光的果实，吃下后力量涌了出来！",
-        BUFF_DAMAGE_BOOST));
-    // (5, 0) 增益
-    map.setEvent(5, 0, new BuffEvent(5, 0,
-        "疾风羽毛：一阵清风飘过，风神祝福了你！",
-        BUFF_SPEED_UP));
-    // (7, 0) 钢甲卫（宝可梦事件，保持不变）
-    map.setEvent(7, 0, new EncounterGold(7, 0));
-    // (8, 0) 增益（原减益改为增益）
-    map.setEvent(8, 0, new BuffEvent(8, 0,
-        "铁壁护符：你找到一个古老护符，戴上后感觉可以扛一百拳！",
-        BUFF_DEFENSE_UP));
-    // (14, 0) 增益
-    map.setEvent(14, 0, new BuffEvent(14, 0,
-        "生命之种：一颗蕴含生命力的种子融入体内，生命上限提升了！",
-        BUFF_MAXHP_UP));
-    // 2. 翠叶灵（木） - 路径中段
-    map.setEvent(12, 4, new EncounterWood(12, 4));
-    // 3. 涟漪贝（水） - 迷宫区域
-    map.setEvent(14, 6, new EncounterWater(14, 6));
-    // 4. 炎蹄兽（火） - 迷宫深处
-    map.setEvent(0, 8, new EncounterFire(0, 8));
-    // 5. 岩铠熊（土） - Boss前区域
-    map.setEvent(12, 10, new EncounterEarth(12, 10));
-    // 6. 暗影守卫（小Boss） - 终点前
-    map.setEvent(14, 12, new EncounterShadow(14, 12));
-    // 7. 混沌龙（最终Boss） - 终点
-    map.setEvent(14, 15, new EncounterChaos(14, 15));
+    // ==================== 七只宝可梦必遇事件 ====================
+    // 1. 钢甲卫（金） - (14, 0)
+    map.setEvent(14, 0, new EncounterGold(14, 0));
+    // 2. 翠叶灵（木） - (14, 15)
+    map.setEvent(14, 15, new EncounterWood(14, 15));
+    // 3. 涟漪贝（水） - (0, 2)
+    map.setEvent(0, 2, new EncounterWater(0, 2));
+    // 4. 炎蹄兽（火） - (12, 13)
+    map.setEvent(12, 13, new EncounterFire(12, 13));
+    // 5. 岩铠熊（土） - (2, 4)
+    map.setEvent(2, 4, new EncounterEarth(2, 4));
+    // 6. 暗影守卫（小Boss） - (10, 11)
+    map.setEvent(10, 11, new EncounterShadow(10, 11));
+    // 7. 混沌龙（最终Boss） - (6, 8)
+    map.setEvent(6, 8, new EncounterChaos(6, 8));
 
     Dice dice;
 

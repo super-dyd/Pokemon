@@ -472,11 +472,25 @@ void Pokemon::unseal()
 
 // ==================== 基础属性修改（进化包）====================
 
-void Pokemon::setBaseHp(int val) { baseHp = val; refreshAllAttributes(); }
+void Pokemon::setBaseHp(int val) { 
+    int oldMaxHp = maxHp;
+    baseHp = val; 
+    refreshAllAttributes();
+    // 如果之前是满血状态，保持满血
+    if (hp == oldMaxHp) hp = maxHp;
+    else if (hp > maxHp) hp = maxHp;  // 防止超界
+}
 void Pokemon::setBaseAtk(int val) { baseAtk = val; refreshAllAttributes(); }
 void Pokemon::setBaseDef(int val) { baseDef = val; refreshAllAttributes(); }
 void Pokemon::setBaseSpeed(int val) { baseSpeed = val; refreshAllAttributes(); }
-void Pokemon::setBaseMaxEne(int val) { baseMaxEne = val; refreshAllAttributes(); }
+void Pokemon::setBaseMaxEne(int val) { 
+    int oldMaxEne = maxEnergy;
+    baseMaxEne = val; 
+    refreshAllAttributes();
+    // 如果之前是满能量状态，保持满能量
+    if (energy == oldMaxEne) energy = maxEnergy;
+    else if (energy > maxEnergy) energy = maxEnergy;
+}
 
 int Pokemon::getBaseHp() const { return baseHp; }
 int Pokemon::getBaseAtk() const { return baseAtk; }

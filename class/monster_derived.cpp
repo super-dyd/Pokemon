@@ -4,6 +4,14 @@
  *========================================================================
  *  使用预定义的技能派生类，简洁配置敌方宝可梦
  *  基类自带的 energyRecoverSkill 已处理能量回复
+ *
+ *  【属性计算公式】（等级成长）
+ *  delta = level - 1
+ *  maxEnergy = baseMaxEne + delta * 3
+ *  maxHp     = baseHp     + delta * 2
+ *  attack    = baseAtk    + delta * 1
+ *  defense   = baseDef    + delta * 1
+ *  speed     = baseSpeed  + delta * 1
  *========================================================================
  */
 
@@ -12,18 +20,22 @@
 #include "Element.h"
 
 // ======================= 野生宝可梦（5种基础属性）=======================
+// 等级5：delta = 4，成长值：能量+12、HP+8、攻/防/速+4
 
-// 钢甲卫 (金)
+// 钢甲卫 (金) - 高防御型
 Monster_Gold::Monster_Gold()
     : Pokemon("钢甲卫", 5, 0, 0, 0, 0, 0, "金")
 {
-    setMaxEnergy(10); setEnergy(10);
-    setMaxHp(13); setHp(13);
-    setAttack(5); setDefense(10); setSpeed(4);
+    // 基础属性设置（等级成长后：能量10、HP13、攻5、防10、速4）
+    setBaseMaxEne(-2);  // -2 + 12 = 10
+    setBaseHp(5);       // 5 + 8 = 13
+    setBaseAtk(1);      // 1 + 4 = 5
+    setBaseDef(6);      // 6 + 4 = 10
+    setBaseSpeed(0);    // 0 + 4 = 4
     setElementId(GOLD);
 
     setSkill(0, new MetalClaw());       // 金属爪 (金,威力3,消耗4)
-    setSkill(1, new Slap());           // 拍打   (普通,威力2,消耗2)
+    setSkill(1, new Slap());            // 拍打   (普通,威力2,消耗2)
     setSkill(2, new PowerBoost());      // 力量增幅 (增伤50%,2回合,消耗1)
     setSkill(3, new DefenseShield());   // 防御罩 (减免70%,1回合,消耗1)
 
@@ -31,13 +43,16 @@ Monster_Gold::Monster_Gold()
     setGiftReply("铁壁强化", "防御+2,永久生效");
 }
 
-// 翠叶灵 (木)
+// 翠叶灵 (木) - 平衡型
 Monster_Wood::Monster_Wood()
     : Pokemon("翠叶灵", 5, 0, 0, 0, 0, 0, "木")
 {
-    setMaxEnergy(10); setEnergy(10);
-    setMaxHp(10); setHp(10);
-    setAttack(7); setDefense(7); setSpeed(7);
+    // 基础属性设置（等级成长后：能量10、HP10、攻7、防7、速7）
+    setBaseMaxEne(-2);  // -2 + 12 = 10
+    setBaseHp(2);       // 2 + 8 = 10
+    setBaseAtk(3);      // 3 + 4 = 7
+    setBaseDef(3);      // 3 + 4 = 7
+    setBaseSpeed(3);    // 3 + 4 = 7
     setElementId(WOOD);
 
     setSkill(0, new VineWhip());        // 藤鞭 (木,威力3,消耗4)
@@ -49,13 +64,16 @@ Monster_Wood::Monster_Wood()
     setGiftReply("生长催化", "攻击力+2,永久生效");
 }
 
-// 涟漪贝 (水)
+// 涟漪贝 (水) - 防御型
 Monster_Water::Monster_Water()
     : Pokemon("涟漪贝", 5, 0, 0, 0, 0, 0, "水")
 {
-    setMaxEnergy(10); setEnergy(10);
-    setMaxHp(11); setHp(11);
-    setAttack(7); setDefense(8); setSpeed(7);
+    // 基础属性设置（等级成长后：能量10、HP11、攻7、防8、速7）
+    setBaseMaxEne(-2);  // -2 + 12 = 10
+    setBaseHp(3);       // 3 + 8 = 11
+    setBaseAtk(3);      // 3 + 4 = 7
+    setBaseDef(4);      // 4 + 4 = 8
+    setBaseSpeed(3);    // 3 + 4 = 7
     setElementId(WATER);
 
     setSkill(0, new Flood());           // 天洪 (水,威力3,消耗4)
@@ -67,17 +85,20 @@ Monster_Water::Monster_Water()
     setGiftReply("水流加速", "速度+2,永久生效");
 }
 
-// 炎蹄兽 (火)
+// 炎蹄兽 (火) - 高攻击型
 Monster_Fire::Monster_Fire()
     : Pokemon("炎蹄兽", 5, 0, 0, 0, 0, 0, "火")
 {
-    setMaxEnergy(10); setEnergy(10);
-    setMaxHp(9); setHp(9);
-    setAttack(10); setDefense(4); setSpeed(9);
+    // 基础属性设置（等级成长后：能量10、HP9、攻10、防4、速9）
+    setBaseMaxEne(-2);  // -2 + 12 = 10
+    setBaseHp(1);       // 1 + 8 = 9
+    setBaseAtk(6);      // 6 + 4 = 10
+    setBaseDef(0);      // 0 + 4 = 4
+    setBaseSpeed(5);    // 5 + 4 = 9
     setElementId(FIRE);
 
-    setSkill(0, new FirePunch());        // 火焰拳 (火,威力3,消耗4)
-    setSkill(1, new FlyingKick());       // 飞踢 (普通,威力2,消耗2)
+    setSkill(0, new FirePunch());       // 火焰拳 (火,威力3,消耗4)
+    setSkill(1, new FlyingKick());      // 飞踢 (普通,威力2,消耗2)
     setSkill(2, new PowerBoost());      // 力量增幅
     setSkill(3, new DefenseShield());   // 防御罩
 
@@ -85,16 +106,19 @@ Monster_Fire::Monster_Fire()
     setGiftReply("烈焰爆发", "攻击力+3,永久生效");
 }
 
-// 岩铠熊 (土)
+// 岩铠熊 (土) - 坦克型
 Monster_Earth::Monster_Earth()
     : Pokemon("岩铠熊", 5, 0, 0, 0, 0, 0, "土")
 {
-    setMaxEnergy(10); setEnergy(10);
-    setMaxHp(12); setHp(12);
-    setAttack(8); setDefense(9); setSpeed(5);
+    // 基础属性设置（等级成长后：能量10、HP12、攻8、防9、速5）
+    setBaseMaxEne(-2);  // -2 + 12 = 10
+    setBaseHp(4);       // 4 + 8 = 12
+    setBaseAtk(4);      // 4 + 4 = 8
+    setBaseDef(5);      // 5 + 4 = 9
+    setBaseSpeed(1);    // 1 + 4 = 5
     setElementId(EARTH);
 
-    setSkill(0, new MudBomb());          // 泥巴炸弹 (土,威力3,消耗4)
+    setSkill(0, new MudBomb());         // 泥巴炸弹 (土,威力3,消耗4)
     setSkill(1, new BearClaw());        // 熊爪 (普通,威力2,消耗2)
     setSkill(2, new PowerBoost());      // 力量增幅
     setSkill(3, new DefenseShield());   // 防御罩
@@ -104,14 +128,19 @@ Monster_Earth::Monster_Earth()
 }
 
 // ======================= Boss宝可梦 ========================
+// 暗影守卫（等级10）：delta = 9，成长值：能量+27、HP+18、攻/防/速+9
+// 混沌龙（等级15）：delta = 14，成长值：能量+42、HP+28、攻/防/速+14
 
 // 暗影守卫 (暗) - 小Boss
 Monster_Shadow::Monster_Shadow()
     : Pokemon("暗影守卫", 10, 0, 0, 0, 0, 0, "暗")
 {
-    setMaxEnergy(15); setEnergy(15);
-    setMaxHp(35); setHp(35);
-    setAttack(18); setDefense(15); setSpeed(12);
+    // 基础属性设置（等级成长后：能量15、HP35、攻18、防15、速12）
+    setBaseMaxEne(-12); // -12 + 27 = 15
+    setBaseHp(17);      // 17 + 18 = 35
+    setBaseAtk(9);      // 9 + 9 = 18
+    setBaseDef(6);      // 6 + 9 = 15
+    setBaseSpeed(3);    // 3 + 9 = 12
     setElementId(DARK);
 
     setSkill(0, new ShadowPunch());     // 暗影拳 (普通,威力3,消耗2)
@@ -127,9 +156,12 @@ Monster_Shadow::Monster_Shadow()
 Monster_Chaos::Monster_Chaos()
     : Pokemon("混沌龙", 15, 0, 0, 0, 0, 0, "混沌")
 {
-    setMaxEnergy(20); setEnergy(20);
-    setMaxHp(60); setHp(60);
-    setAttack(25); setDefense(20); setSpeed(18);
+    // 基础属性设置（等级成长后：能量20、HP60、攻25、防20、速18）
+    setBaseMaxEne(-22); // -22 + 42 = 20
+    setBaseHp(32);      // 32 + 28 = 60
+    setBaseAtk(11);     // 11 + 14 = 25
+    setBaseDef(6);      // 6 + 14 = 20
+    setBaseSpeed(4);    // 4 + 14 = 18
     setElementId(CHAOS);
 
     setSkill(0, new DragonBreath());    // 龙息 (普通,威力3,消耗2)
