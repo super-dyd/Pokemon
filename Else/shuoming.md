@@ -24,6 +24,7 @@ Pokemon/
 │   ├── Dice.h/cpp        # 骰子类（随机数生成）
 │   ├── Element.h/cpp     # 属性系统（7种元素克制）
 │   ├── Event.h/cpp       # 事件系统（多态设计）
+│   ├── Factory.h/cpp     # 工厂模式（统一对象创建）
 │   ├── Map.h/cpp         # 地图类（15×16二维数组）
 │   ├── Player.h/cpp      # 玩家类（坐标、路径、背包）
 │   ├── Pokemon.h/cpp     # 宝可梦核心类
@@ -586,9 +587,148 @@ void Pokemon::onRoundStart() {
 
 ---
 
+## 二、进阶技术
+
+### ◈ 抽象类与接口：定义系统顶层规范
+
+**解决了什么问题**：
+- 游戏系统中存在大量相似但有差异的实体（技能、Buff、事件），如果不抽象，每个地方都要写大量重复代码
+- 不同类型的宝可梦需要统一接口，但各自实现不同行为
+- 新增功能必须修改已有代码，维护成本高
+
+**提升了什么**：
+- **解耦**：定义统一接口，业务逻辑与具体实现分离
+- **扩展性**：新增功能只需继承接口，无需修改已有代码（开闭原则）
+- **代码复用**：抽象层代码可被所有派生类共享
+
+#### 1. 技能抽象类（[Skill.h](file:///C:/Users/17790/Desktop/Pokemon/class/Skill.h)）
+
+**设计说明**：技能是游戏中最常见的行为集合。通过抽象基类，定义统一的技能接口，所有具体技能只需继承并实现差异化逻辑。
+
+```cpp
+class Skill {
+public:
+    virtual int getDamage() const = 0;   // 纯虚函数：抽象类标志
+    virtual ~Skill() = default;          // 虚析构函数，支持多态删除
+};
+
+// DefaultSkill — 提供getDamage()的默认实现
+class DefaultSkill : public Skill {
+public:
+    DefaultSkill(string name, int pow, string elem, int elemId, int spCost, int eCost)
+        : Skill(name, pow, elem, elemId, spCost, eCost) {}
+    int getDamage() const override { return power; }  // 默认返回power
+};
+```
+
+**派生类示例**：
+
+```cpp
+class PowerBoost : public DefaultSkill {
+public:
+    PowerBoost() : DefaultSkill("力量增幅", 1, "-", 0, "增伤50%", 1, 2) {}
+};
+
+class MetalClaw : public DefaultSkill {
+public:
+    MetalClaw() : DefaultSkill("金属爪", 4, "金", 3, "金属性元素攻击") {}
+};
+```
+
+#### 2. Buff效果抽象类（[BuffEffect.h](file:///C:/Users/17790/Desktop/Pokemon/class/BuffEffect.h)）
+
+**设计说明**：Buff效果有多种类型（增伤、护盾、属性加成等），但都有相同的生命周期管理需求。通过抽象类定义统一接口。
+
+```cpp
+class BuffEffect {
+public:
+    virtual ~BuffEffect() = default;
+    virtual void onRoundStart(Pokemon* target) = 0;   // 回合开始时调用
+    virtual string getName() const = 0;               // 获取名称
+    virtual bool isExpired() const = 0;               // 判断是否过期
+    virtual void clear(Pokemon* target) = 0;          // 清除效果
+};
+
+// 增伤Buff实现
+class DamageBoostBuff : public BuffEffect {
+    int boostValue;
+    int remainingRounds;
+public:
+    DamageBoostBuff(int value, int rounds)
+        : boostValue(value), remainingRounds(rounds) {}
+    void onRoundStart(Pokemon* target) override;
+    string getName() const override { return "力量增幅"; }
+    bool isExpired() const override { return remainingRounds <= 0; }
+    void clear(Pokemon* target) override;
+};
+
+// 护盾Buff实现
+class ShieldBuff : public BuffEffect {
+    int reductionValue;
+    int remainingRounds;
+public:
+    ShieldBuff(int value, int rounds)
+        : reductionValue(value), remainingRounds(rounds) {}
+    void onRoundStart(Pokemon* target) override;
+    string getName() const override { return "防御罩"; }
+    bool isExpired() const override { return remainingRounds <= 0; }
+    void clear(Pokemon* target) override;
+};
+```
+
+#### 3. 事件抽象类（[Event.h](file:///C:/Users/17790/Desktop/Pokemon/class/Event.h)）
+
+**设计说明**：地图上有多种类型事件（道具、对话、传送、遭遇等），通过抽象基类定义统一的触发接口。
+
+```cpp
+class BaseEvent {
+public:
+    int x, y;
+    BaseEvent(int _x, int _y);
+    virtual void Trigger(Player& player) = 0;  // 纯虚函数：触发事件
+    virtual ~BaseEvent() = default;            // 虚析构函数
+};
+
+// 派生类：宝可梦遭遇事件
+class EncounterGold : public BaseEvent {
+    bool triggered = false;
+public:
+    EncounterGold(int x, int y) : BaseEvent(x, y) {}
+    void Trigger(Player& player) override;
+};
+```
+
+#### 4. 道具抽象类（[item.h](file:///C:/Users/17790/Desktop/Pokemon/class/item.h)）
+
+```cpp
+class Item {
+public:
+    virtual bool use(Pokemon* target, UseScene scene) = 0;  // 纯虚函数
+};
+```
+
+**抽象类/接口的优势总结**：
+
+| 抽象类 | 纯虚函数 | 派生类数量 | 解决的问题 |
+|--------|----------|------------|-------------|
+| Skill | `getDamage()` | 21种 | 统一技能接口，派生类只需实现差异化伤害 |
+| BuffEffect | `onRoundStart()`, `getName()`, `isExpired()`, `clear()` | 2种+ | 统一Buff生命周期管理 |
+| BaseEvent | `Trigger()` | 10+种 | 统一事件触发逻辑 |
+| Item | `use()` | 7种 | 统一道具使用接口 |
+
+---
+
 ### ◈ 异常处理：捕获并处理运行时错误
 
-项目实现了完整的异常处理体系，保证程序的稳定性与容错性：
+**解决了什么问题**：
+- 索引越界导致程序崩溃（技能索引、背包访问）
+- 除零错误导致计算异常（防御值为0）
+- 未知错误导致游戏中断
+
+**提升了什么**：
+- **稳定性**：程序遇到错误不会崩溃，优雅退出
+- **可追溯性**：异常信息包含详细上下文（对象名、索引值、合法范围）
+- **容错性**：战斗系统关键操作都有try-catch保护
 
 #### 1. 技能索引越界检查
 
@@ -662,17 +802,28 @@ try {
 }
 ```
 
-**异常处理的优势**：
-- **稳定性**：程序遇到错误不会崩溃，而是优雅地输出错误信息
-- **可追溯性**：异常信息包含详细上下文（对象名、索引值、合法范围）
-- **分级处理**：不同类型异常有针对性处理策略
-- **容错性**：战斗系统中的技能使用和伤害计算都有try-catch保护
+**异常处理应用总结**：
+
+| 异常类型 | 抛出位置 | 捕获位置 | 处理方式 |
+|----------|----------|----------|----------|
+| `out_of_range` | Pokemon.cpp, Backpack.cpp | main.cpp | 提示索引越界 |
+| `runtime_error` | Pokemon.cpp | main.cpp | 提示除零错误 |
+| `bad_alloc` | main.cpp | main.cpp | 提示内存分配失败 |
+| `...` | 任意位置 | main.cpp | 兜底处理 |
 
 ---
 
 ### ◈ 集合框架：熟练掌握List、Map、Set等容器，高效管理复杂数据
 
-项目充分运用了多种STL容器，实现高效的数据管理：
+**解决了什么问题**：
+- 数据存储混乱，访问效率低
+- 相同数据重复存储，浪费内存
+- 查找操作时间复杂度高
+
+**提升了什么**：
+- **选择合适容器**：时间复杂度从 O(n) 降到 O(1) 或 O(log n)
+- **自动去重排序**：减少冗余数据
+- **代码简洁**：STL容器封装了复杂操作
 
 #### 1. vector — 背包顺序管理
 
@@ -807,14 +958,252 @@ void Pokemon::displayUnlockedSkills() const
 
 **集合框架应用总结**：
 
-| 容器 | 用途 | 文件 | 复杂度 |
-|------|------|------|--------|
+| 容器 | 用途 | 文件 | 时间复杂度 |
+|------|------|------|-----------|
 | `vector` | 背包顺序管理 | Backpack.h | 访问O(1) |
 | `map` | 背包堆叠管理 | Backpack.h | 查找O(log n) |
 | `unordered_set` | 事件去重 | Map.h | 查找O(1) |
 | `unordered_map` | 属性克制表 | Element.cpp | 查找O(1) |
 | `queue` | 战斗日志 | F_all.cpp | 入队/出队O(1) |
 | `set` | 技能解锁 | Pokemon.h | 插入/查找O(log n) |
+
+---
+
+## 三、设计思想
+
+### ◈ 经典设计模式应用
+
+项目综合运用了多种经典设计模式，解决特定场景下的架构问题，展现了对代码解耦、扩展性和可维护性的深刻理解。
+
+---
+
+#### 1. 策略模式（Strategy Pattern）⭐⭐⭐
+
+**核心思想**：定义算法族，封装起来，使它们可以互相替换。
+
+**解决了什么问题**：
+- 游戏系统中存在大量相似但有差异的行为（技能、事件、道具、Buff）
+- 不同类型需要统一接口，但各自实现不同逻辑
+- 新增类型时需要修改多处代码
+
+**提升了什么**：
+- **解耦**：上下文类只依赖抽象接口，不依赖具体实现
+- **扩展性强**：新增策略只需添加派生类，无需修改已有代码
+- **运行时灵活切换**：可以动态替换策略对象
+
+**项目应用**：
+
+| 系统 | 抽象策略 | 具体策略数量 | 上下文类 |
+|------|----------|-------------|----------|
+| 事件系统 | BaseEvent | 10+种 | Map |
+| 技能系统 | Skill | 21种 | Pokemon |
+| 道具系统 | Item | 7种 | Backpack |
+| Buff效果 | BuffEffect | 2种+ | Pokemon |
+
+**代码示例**（[Event.h](file:///C:/Users/17790/Desktop/Pokemon/class/Event.h)）：
+
+```cpp
+// 抽象策略：定义统一接口
+class BaseEvent {
+public:
+    virtual void Trigger(Player& player);  // 纯虚函数
+};
+
+// 具体策略：金属性遭遇事件
+class EncounterGold : public BaseEvent {
+    void Trigger(Player& player) override {
+        // 触发钢甲卫遭遇逻辑
+        Monster_Gold enemy;
+        battle(*playerPoke, enemy, player.getBackpack());
+    }
+};
+
+// 具体策略：Buff效果事件
+class BuffEvent : public BaseEvent {
+    void Trigger(Player& player) override {
+        // 触发Buff效果逻辑
+        player.getPokemon()->heal(maxHp);
+    }
+};
+
+// 上下文：持有策略指针，多态调用
+class Map {
+private:
+    BaseEvent* eventGrid[HEIGHT][WIDTH];  // 基类指针数组
+
+public:
+    void triggerEvent(Player& player) {
+        BaseEvent* evt = eventGrid[y][x];
+        if (evt != nullptr) {
+            evt->Trigger(player);  // 动态绑定：运行时决定调用哪个Trigger
+        }
+    }
+};
+```
+
+**策略模式的优势**：
+
+| 维度 | 没有策略模式 | 使用策略模式 |
+|------|-------------|-------------|
+| 新增事件 | 修改Map类，添加if-else判断 | 只需新增一个派生类 |
+| 代码耦合 | Map类依赖所有事件类型 | Map类只依赖BaseEvent接口 |
+| 维护成本 | 修改一处影响全局 | 局部修改，互不影响 |
+| 扩展性 | 差，每次新增都要改核心逻辑 | 强，符合开闭原则 |
+
+---
+
+#### 2. 工厂模式（Factory Pattern）⭐⭐⭐
+
+**核心思想**：将各类对象的实例化创建逻辑统一封装到工厂类中，对外隐藏底层new创建细节。
+
+**解决了什么问题**：
+- 项目中有大量种类的对象（21种技能、7种道具、8种宝可梦、10+种事件）
+- 创建逻辑分散在代码各处，维护困难
+- 新增类型时需要修改多处new语句
+
+**提升了什么**：
+- **创建逻辑集中管理**：所有对象创建逻辑收拢在一处
+- **易于扩展**：新增类型只需在工厂中添加case分支
+- **配合策略模式**：工厂生产策略子类实例，创建与业务算法完全分离
+
+**项目应用**（[Factory.h](file:///C:/Users/17790/Desktop/Pokemon/class/Factory.h)）：
+
+```cpp
+// ==================== 技能工厂 ====================
+class SkillFactory {
+public:
+    // 根据枚举创建技能
+    static Skill* createSkill(SkillType type);
+
+    // 根据名称创建技能（方便配置文件读取）
+    static Skill* createSkillByName(const string& name);
+};
+
+// ==================== 道具工厂 ====================
+class ItemFactory {
+public:
+    static Item* createItem(FactoryItemType type);
+    static Item* createItemByName(const string& name);
+};
+
+// ==================== 宝可梦工厂 ====================
+class PokemonFactory {
+public:
+    static Pokemon* createPokemon(PokemonType type);
+    static Pokemon* createPokemonByName(const string& name);
+};
+
+// ==================== 事件工厂 ====================
+class EventFactory {
+public:
+    static BaseEvent* createEvent(EventType type, int x, int y);
+    static BaseEvent* createEventByName(const string& name, int x, int y);
+};
+```
+
+**使用示例**（[Factory.cpp](file:///C:/Users/17790/Desktop/Pokemon/class/Factory.cpp)）：
+
+```cpp
+// 之前：代码中到处散落 new MetalClaw()
+Skill* skill = new MetalClaw();
+
+// 现在：统一调用工厂
+Skill* skill = SkillFactory::createSkill(SkillType::METAL_CLAW);
+// 或通过名称创建
+Skill* skill = SkillFactory::createSkillByName("金属爪");
+
+// 创建道具
+Item* item = ItemFactory::createItemByName("能量瓶");
+
+// 创建宝可梦
+Pokemon* enemy = PokemonFactory::createPokemonByName("钢甲卫");
+
+// 创建事件
+BaseEvent* evt = EventFactory::createEvent(EventType::ENCOUNTER_GOLD, 5, 3);
+```
+
+**工厂模式的优势**：
+
+| 维度 | 没有工厂模式 | 使用工厂模式 |
+|------|-------------|-------------|
+| 创建对象 | 代码中到处散落 `new MetalClaw()` | 统一调用 `SkillFactory::createSkill()` |
+| 新增类型 | 修改所有创建该对象的地方 | 只需在工厂中添加case分支 |
+| 创建逻辑 | 分散在业务代码中 | 集中在工厂类中 |
+| 可维护性 | 低，修改影响面大 | 高，修改局部化 |
+
+---
+
+#### 策略模式 + 工厂模式 = 完美组合
+
+两种模式配合使用，实现**创建与使用分离**：
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    设计模式协作架构                          │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│   工厂模式（负责创建）          策略模式（负责使用）          │
+│   ┌─────────────────┐         ┌─────────────────┐          │
+│   │ SkillFactory    │ ──────> │ Pokemon         │          │
+│   │ createSkill()   │         │ useSkill()      │          │
+│   └─────────────────┘         └─────────────────┘          │
+│                                                             │
+│   ItemFactory              ──────>  Backpack.useItem()      │
+│   PokemonFactory           ──────>  battle()                │
+│   EventFactory             ──────>  Map.triggerEvent()      │
+│                                                             │
+│   优势：                                                    │
+│   1. 创建逻辑集中管理（工厂）                               │
+│   2. 使用逻辑统一接口（策略）                               │
+│   3. 新增类型只需：工厂加case + 策略加派生类               │
+│   4. 完全符合开闭原则                                       │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+**设计模式应用总结**：
+
+| 设计模式 | 应用位置 | 解决的问题 | 重要程度 |
+|----------|----------|-----------|----------|
+| **策略模式** | 事件/技能/道具/Buff系统 | 统一接口，动态切换行为 | ⭐⭐⭐ |
+| **工厂模式** | Factory.h/cpp | 统一管理对象创建，隐藏new细节 | ⭐⭐⭐ |
+
+---
+
+## 四、创新点
+
+### ◈ 技术创新
+
+| 创新点 | 说明 |
+|--------|------|
+| **策略+工厂模式组合** | 两种设计模式协同工作，工厂负责创建对象，策略模式负责使用对象，实现"创建与使用分离" |
+| **Buff效果多态管理** | 使用抽象类管理Buff生命周期，新增Buff类型只需添加派生类 |
+| **事件去重机制** | 使用 `unordered_set` 存储已触发事件坐标，O(1)时间复杂度查找 |
+| **背包堆叠系统** | `map + vector` 组合，同名道具自动堆叠，支持按索引访问和按名称查找 |
+
+### ◈ 游戏设计创新
+
+| 创新点 | 说明 |
+|--------|------|
+| **对话攻略系统** | 四轮对话选择 + 送礼机制 + 好感度判定，攻略成功可避免战斗直接学习技能 |
+| **元素克制系统** | 五行相克（金→木→土→水→火→金）+ 电属性 + 暗属性 + 混沌属性 |
+| **性格系统** | 每个宝可梦有独特性格描述，通过虚函数重写实现差异化 |
+
+### ◈ 对话攻略系统详解
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    对话攻略流程                              │
+├─────────────────────────────────────────────────────────────┤
+│  1. 出场剧情：模棱两可的描述，不让玩家轻易猜出属性           │
+│  2. 暗线线索：提供属性提示，帮助玩家推理                     │
+│  3. 四轮对话：正确选项+2好感度，错误选项-1                   │
+│  4. 送礼阶段：送对喜好礼物+3，送错-1                         │
+│  5. 结果判定：好感度≥8 → 攻略成功；好感度<8 → 进入战斗      │
+└─────────────────────────────────────────────────────────────┘
+```
 
 ---
 
