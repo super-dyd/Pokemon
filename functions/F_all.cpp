@@ -150,7 +150,7 @@ void pause()
     cin.get();
 }
 
-char gameMenu(Player& player, Backpack* backpack)
+char gameMenu(Player& player, Backpack* backpack, Pokemon* pokemon)
 {
     char choice;
     while (true)
@@ -158,6 +158,7 @@ char gameMenu(Player& player, Backpack* backpack)
         cout << "\n===== 游戏菜单 =====" << endl;
         cout << "r - 前进（掷骰子）" << endl;
         cout << "b - 打开背包" << endl;
+        cout << "c - 查看宝可梦" << endl;
         cout << "q - 退出游戏" << endl;
         cout << "---------------------" << endl;
         cout << "请输入指令：";
@@ -167,10 +168,10 @@ char gameMenu(Player& player, Backpack* backpack)
         
         choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
         
-        if (choice == 'R' || choice == 'B' || choice == 'Q')
+        if (choice == 'R' || choice == 'B' || choice == 'C' || choice == 'Q')
             break;
         
-        cout << "输入无效，请输入 r、b 或 q！" << endl;
+        cout << "输入无效，请输入 r、b、c 或 q！" << endl;
     }
     
     return choice;

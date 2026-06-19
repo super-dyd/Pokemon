@@ -74,6 +74,7 @@ int main()
     cout << "○ = 你的位置  ■ = 普通格子  ! = 事件点" << endl;
     cout << "输入 r + 回车 = 掷骰子" << endl;
     cout << "输入 b + 回车 = 打开背包" << endl;
+    cout << "输入 c + 回车 = 查看宝可梦" << endl;
     cout << "输入 q + 回车 = 退出游戏" << endl << endl;
 
     int displayedX = player.getX();
@@ -83,7 +84,7 @@ int main()
     {
         map.print();
 
-        char cmd = gameMenu(player, bp);
+        char cmd = gameMenu(player, bp, myPoke);
 
         if (cmd == 'Q') {
             cout << "游戏结束！" << endl;
@@ -91,6 +92,11 @@ int main()
         }
         else if (cmd == 'B') {
             openBackpack(bp, myPoke, SCENE_OUTSIDE_BATTLE);
+        }
+        else if (cmd == 'C') {
+            cout << "\n===== 宝可梦信息 =====" << endl;
+            myPoke->displayInfo();
+            pause();
         }
         else if (cmd == 'R') {
             // 1. 清除地图上当前显示的玩家位置

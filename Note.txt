@@ -567,14 +567,14 @@ functions/F_all.cpp
      - 等待玩家按下回车键
      - 用于控制节奏，避免信息一次性打印完
 
-5. char gameMenu(Player& player, Backpack* backpack)
-   - 参数：player=玩家对象，backpack=背包指针（可为空）
-   - 返回：玩家选择的指令（大写 R/B/Q）
+5. char gameMenu(Player& player, Backpack* backpack, Pokemon* pokemon)
+   - 参数：player=玩家对象，backpack=背包指针，pokemon=宝可梦指针（均可为空）
+   - 返回：玩家选择的指令（大写 R/B/C/Q）
    - 功能：
-     - 显示游戏菜单：r-前进、b-背包、q-退出
-     - 支持大小写输入（r/R、b/B、q/Q）
+     - 显示游戏菜单：r-前进、b-背包、c-查看宝可梦、q-退出
+     - 支持大小写输入（r/R、b/B、c/C、q/Q）
      - 输入无效则循环提示
-     - 选择 'r' 或 'q' 直接返回
+     - 只返回选择，不处理具体逻辑（由调用方处理）
 
 6. void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene)
    - 参数：backpack=背包指针，target=目标宝可梦，scene=使用场景
