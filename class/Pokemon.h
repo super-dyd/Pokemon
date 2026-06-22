@@ -3,6 +3,7 @@
 
 #include <string>
 #include <set>
+#include <vector>
 #include "Skill.h"
 #include "level.h"
 #include "Element.h"
@@ -66,6 +67,9 @@ private:
     
     // 使用set实现已解锁技能集合，自动去重并有序存储
     set<string> unlockedSkills;
+    
+    // === 技能队列（所有学过的技能，包括被替换下来的）===
+    vector<Skill*> skillQueue;  // 技能队列，存储所有获得的技能
 
 public:
     void refreshAllAttributes();
@@ -154,6 +158,14 @@ public:
     void unlockSkill(const string& skillName);      // 解锁技能
     bool isSkillUnlocked(const string& skillName) const;  // 检查技能是否已解锁
     void displayUnlockedSkills() const;            // 显示已解锁技能
+    
+    // ==================== 技能队列系统 ====================
+    void addSkillToQueue(Skill* skill);            // 添加技能到队列
+    void removeSkillFromQueue(int index);          // 从队列移除技能
+    void replaceSkillInSlot(int slotIndex, Skill* newSkill);  // 替换出场技能（兼容旧逻辑）
+    bool swapSkill(int slotIndex, int queueIndex); // 用队列技能替换出场技能
+    const vector<Skill*>& getSkillQueue() const;   // 获取技能队列
+    void clearSkillQueue();                        // 清空技能队列（析构时调用）
 
     // ==================== 属性瓶百分比加成 ====================
     double getAtkScale() const;

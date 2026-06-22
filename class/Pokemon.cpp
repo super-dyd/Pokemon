@@ -129,6 +129,7 @@ Pokemon::~Pokemon()
     }
     delete damageBoostBuff;
     delete shieldBuff;
+    clearSkillQueue();
 }
 
 string Pokemon::getName() const
@@ -581,6 +582,75 @@ void Pokemon::displayUnlockedSkills() const
         }
     }
     cout << "=====================\n" << endl;
+}
+
+// ===================== 技能队列系统 =====================
+void Pokemon::addSkillToQueue(Skill* skill)
+{
+    if (skill)
+    {
+        skillQueue.push_back(skill);
+    }
+}
+
+void Pokemon::removeSkillFromQueue(int index)
+{
+    if (index >= 0 && index < (int)skillQueue.size())
+    {
+        skillQueue.erase(skillQueue.begin() + index);
+    }
+}
+
+void Pokemon::replaceSkillInSlot(int slotIndex, Skill* newSkill)
+{
+    if (slotIndex < 0 || slotIndex >= 4 || !newSkill)
+        return;
+    
+    Skill* oldSkill = skills[slotIndex];
+    if (oldSkill && oldSkill != newSkill)
+    {
+        addSkillToQueue(oldSkill);
+    }
+    
+    skills[slotIndex] = newSkill;
+    unlockSkill(newSkill->getName());
+}
+
+bool Pokemon::swapSkill(int slotIndex, int queueIndex)
+{
+    if (slotIndex < 0 || slotIndex >= 4)
+        return false;
+    if (queueIndex < 0 || queueIndex >= (int)skillQueue.size())
+        return false;
+    
+    Skill* queueSkill = skillQueue[queueIndex];
+    
+    Skill* oldSkill = skills[slotIndex];
+    if (oldSkill && oldSkill != queueSkill)
+    {
+        skillQueue[queueIndex] = oldSkill;
+    }
+    else
+    {
+        removeSkillFromQueue(queueIndex);
+    }
+    
+    skills[slotIndex] = queueSkill;
+    return true;
+}
+
+const vector<Skill*>& Pokemon::getSkillQueue() const
+{
+    return skillQueue;
+}
+
+void Pokemon::clearSkillQueue()
+{
+    for (Skill* skill : skillQueue)
+    {
+        delete skill;
+    }
+    skillQueue.clear();
 }
 
 // ===================== 技能释放（能量消耗+Buff效果）====================

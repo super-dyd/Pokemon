@@ -111,6 +111,9 @@ int main()
                 myPoke->displayInfo();
                 pause();
             }
+            else if (cmd == 'S') {
+                adjustSkills(myPoke);
+            }
             else if (cmd == 'R') {
                 // 1. 清除地图上当前显示的玩家位置
                 map.clearPlayerMark(displayedX, displayedY);

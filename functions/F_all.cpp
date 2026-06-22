@@ -241,6 +241,7 @@ char gameMenu(Player& player, Backpack* backpack, Pokemon* pokemon)
         cout << "r - 前进（掷骰子）" << endl;
         cout << "b - 打开背包" << endl;
         cout << "c - 查看宝可梦" << endl;
+        cout << "s - 调整技能" << endl;
         cout << "q - 退出游戏" << endl;
         cout << "---------------------" << endl;
         cout << "请输入指令：";
@@ -250,10 +251,10 @@ char gameMenu(Player& player, Backpack* backpack, Pokemon* pokemon)
         
         choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
         
-        if (choice == 'R' || choice == 'B' || choice == 'C' || choice == 'Q')
+        if (choice == 'R' || choice == 'B' || choice == 'C' || choice == 'S' || choice == 'Q')
             break;
         
-        cout << "输入无效，请输入 r、b、c 或 q！" << endl;
+        cout << "输入无效，请输入 r、b、c、s 或 q！" << endl;
     }
     
     return choice;
@@ -372,8 +373,7 @@ void replaceSkill(Pokemon* pokemon, Skill* newSkill)
         if (emptySlot != -1)
         {
             cout << "\n技能栏有空位，直接添加！" << endl;
-            delete pokemon->getSkill(emptySlot);
-            pokemon->setSkill(emptySlot, newSkill);
+            pokemon->replaceSkillInSlot(emptySlot, newSkill);
             return;
         }
 
@@ -441,9 +441,8 @@ void replaceSkill(Pokemon* pokemon, Skill* newSkill)
 
             if (choice == 'Y')
             {
-                delete oldSkill;
-                pokemon->setSkill(index, newSkill);
-                cout << "[技能] 替换成功！" << endl;
+                pokemon->replaceSkillInSlot(index, newSkill);
+                cout << "[技能] 替换成功！被替换的技能已移入技能队列。" << endl;
                 return;
             }
             else
@@ -451,5 +450,115 @@ void replaceSkill(Pokemon* pokemon, Skill* newSkill)
                 cout << "[技能] 已取消替换。" << endl;
             }
         }
+    }
+}
+
+void adjustSkills(Pokemon* pokemon)
+{
+    if (!pokemon)
+        return;
+
+    while (true)
+    {
+        system("cls");
+        cout << "\n===== 技能调整 =====" << endl;
+        cout << "【出场技能】（按 Enter 直接使用）" << endl;
+        for (int i = 0; i < 4; i++)
+        {
+            Skill* sk = pokemon->getSkill(i);
+            if (sk)
+                cout << " [" << i+1 << "] " << sk->getName() 
+                     << " | 属性:" << sk->getElement() 
+                     << " | 威力:" << sk->getDamage() 
+                     << " | 消耗:" << sk->getEnergyCost() << endl;
+            else
+                cout << " [" << i+1 << "] 空" << endl;
+        }
+        cout << " [5] 能量回复（回复5点能量，消耗1回合）" << endl;
+
+        const vector<Skill*>& queue = pokemon->getSkillQueue();
+        cout << "\n【技能队列】" << endl;
+        if (queue.empty())
+        {
+            cout << " 暂无备用技能" << endl;
+        }
+        else
+        {
+            for (int i = 0; i < (int)queue.size(); i++)
+            {
+                Skill* sk = queue[i];
+                cout << " (" << i+1 << ") " << sk->getName() 
+                     << " | 属性:" << sk->getElement() 
+                     << " | 威力:" << sk->getDamage() 
+                     << " | 消耗:" << sk->getEnergyCost() << endl;
+            }
+        }
+
+        cout << "\n操作说明：" << endl;
+        cout << "  输入替换指令：出场位置(1-4) + 空格 + 队列位置(1开始)" << endl;
+        cout << "  例如：2 3 表示用队列第3个技能替换出场第2个" << endl;
+        cout << "  输入 q 退出技能调整" << endl;
+
+        cout << "\n请输入指令：";
+        string input;
+        getline(cin, input);
+
+        if (input.empty() || input == "q" || input == "Q")
+        {
+            cout << "[技能] 退出技能调整。" << endl;
+            break;
+        }
+
+        size_t spacePos = input.find(' ');
+        if (spacePos == string::npos)
+        {
+            cout << "[技能] 指令格式错误，请重新输入！" << endl;
+            pause();
+            continue;
+        }
+
+        string slotStr = input.substr(0, spacePos);
+        string queueStr = input.substr(spacePos + 1);
+
+        int slotIndex = -1, queueIndex = -1;
+        try {
+            slotIndex = stoi(slotStr);
+            queueIndex = stoi(queueStr);
+        }
+        catch (...) {
+            cout << "[技能] 输入无效，请输入数字！" << endl;
+            pause();
+            continue;
+        }
+
+        slotIndex--;
+        queueIndex--;
+
+        if (slotIndex < 0 || slotIndex >= 4)
+        {
+            cout << "[技能] 出场位置无效（应为1-4）！" << endl;
+            pause();
+            continue;
+        }
+
+        if (queueIndex < 0 || queueIndex >= (int)queue.size())
+        {
+            cout << "[技能] 队列位置无效！" << endl;
+            pause();
+            continue;
+        }
+
+        if (pokemon->swapSkill(slotIndex, queueIndex))
+        {
+            Skill* newSkill = pokemon->getSkill(slotIndex);
+            cout << "[技能] 替换成功！" << endl;
+            cout << "  出场技能[" << slotIndex+1 << "]：" << newSkill->getName() << endl;
+        }
+        else
+        {
+            cout << "[技能] 替换失败！" << endl;
+        }
+
+        pause();
     }
 }

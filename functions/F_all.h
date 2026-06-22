@@ -16,5 +16,6 @@ void pause();
 char gameMenu(Player& player, Backpack* backpack, Pokemon* pokemon);
 void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene);
 void replaceSkill(Pokemon* pokemon, Skill* newSkill);
+void adjustSkills(Pokemon* pokemon);  // 技能调整界面
 
 #endif
