@@ -12,6 +12,28 @@
 
 using namespace std;
 
+// ===== 辅助函数：询问是否调整技能 =====
+static void askAdjustSkills(Player& player)
+{
+    Pokemon* poke = player.getPokemon();
+    if (!poke) return;
+
+    const vector<Skill*>& queue = poke->getSkillQueue();
+    if (queue.empty()) return;  // 没有备用技能，不询问
+
+    cout << "\n----------------------------------" << endl;
+    cout << "[系统] 你目前有 " << queue.size() << " 个备用技能。" << endl;
+    cout << "是否要调整出场技能？(Y/N): ";
+    char choice;
+    cin >> choice;
+    cin.ignore();
+    if (choice == 'Y' || choice == 'y')
+    {
+        adjustSkills(poke);
+    }
+    cout << "----------------------------------" << endl;
+}
+
 // ===== BaseEvent 基类实现 =====
 
 BaseEvent::BaseEvent(int _x, int _y) : x(_x), y(_y) {}
@@ -152,6 +174,7 @@ void EncounterGold::Trigger(Player& player) {
     }
 
     printPlotBeforeMonster("钢甲卫");
+    askAdjustSkills(player);
 
     Monster_Gold enemy;
     if (dialogue(*playerPoke, enemy))
@@ -202,6 +225,7 @@ void EncounterWood::Trigger(Player& player) {
     }
 
     printPlotBeforeMonster("翠叶灵");
+    askAdjustSkills(player);
 
     Monster_Wood enemy;
     if (dialogue(*playerPoke, enemy))
@@ -252,6 +276,7 @@ void EncounterWater::Trigger(Player& player) {
     }
 
     printPlotBeforeMonster("涟漪贝");
+    askAdjustSkills(player);
 
     Monster_Water enemy;
     if (dialogue(*playerPoke, enemy))
@@ -302,6 +327,7 @@ void EncounterFire::Trigger(Player& player) {
     }
 
     printPlotBeforeMonster("炎蹄兽");
+    askAdjustSkills(player);
 
     Monster_Fire enemy;
     if (dialogue(*playerPoke, enemy))
@@ -352,6 +378,7 @@ void EncounterEarth::Trigger(Player& player) {
     }
 
     printPlotBeforeMonster("岩铠熊");
+    askAdjustSkills(player);
 
     Monster_Earth enemy;
     if (dialogue(*playerPoke, enemy))
@@ -396,6 +423,7 @@ void EncounterShadow::Trigger(Player& player) {
     if (triggered) return;
 
     printPlotBeforeShadowGuard();
+    askAdjustSkills(player);
 
     Pokemon* playerPoke = player.getPokemon();
     if (!playerPoke) {
