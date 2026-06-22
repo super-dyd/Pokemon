@@ -221,29 +221,29 @@ static RoundOptions getRoundOptions(const string& name, int round)
         }
         else if (round == 2)
         {
-            opt.optionA = "A. \"修炼百年一定很孤独吧？你不想有个伙伴吗？\"";
-            opt.optionB = "B. \"你见过的最强对手是谁？\"";
+            opt.optionA = "A. \"你见过的最强对手是谁？\"";
+            opt.optionB = "B. \"修炼百年一定很孤独吧？你不想有个伙伴吗？\"";
             opt.optionC = "C. \"你除了硬，还有什么本事？\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
         else if (round == 3)
         {
-            opt.optionA = "A. \"你的防御力这么强，有什么秘诀教教我？\"";
-            opt.optionB = "B. \"如果有一天你卸下铠甲，会是什么样子？\"";
+            opt.optionA = "A. \"如果有一天你卸下铠甲，会是什么样子？\"";
+            opt.optionB = "B. \"你的防御力这么强，有什么秘诀教教我？\"";
             opt.optionC = "C. \"听说火焰能熔化一切金属...\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
         else // round == 4 — 不含送礼，送礼独立进行
         {
-            opt.optionA = "A. \"你的力量很强大，我认可你。\"";
-            opt.optionB = "B. \"如果有一天你卸下铠甲，会是什么样子？\"";
+            opt.optionA = "A. \"如果有一天你卸下铠甲，会是什么样子？\"";
+            opt.optionB = "B. \"你的力量很强大，我认可你。\"";
             opt.optionC = "C. \"听说火焰能熔化一切金属...\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
     }
@@ -260,29 +260,29 @@ static RoundOptions getRoundOptions(const string& name, int round)
         }
         else if (round == 2)
         {
-            opt.optionA = "A. \"你一定很喜欢大自然吧？我也是。\"";
-            opt.optionB = "B. \"你看起来好温柔，你应该不喜欢战斗吧？\"";
+            opt.optionA = "A. \"你看起来好温柔，你应该不喜欢战斗吧？\"";
+            opt.optionB = "B. \"你一定很喜欢大自然吧？我也是。\"";
             opt.optionC = "C. \"软绵绵的还能叫宝可梦？\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
         else if (round == 3)
         {
-            opt.optionA = "A. \"你头顶的叶子能结果实吗？好神奇！\"";
-            opt.optionB = "B. \"你有没有什么梦想？\"";
-            opt.optionC = "C. \"听说木最怕砍伐和火焰...\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
-            opt.wrongChoices = "C";
+            opt.optionA = "A. \"你有没有什么梦想？\"";
+            opt.optionB = "B. \"听说木最怕砍伐和火焰...\"";
+            opt.optionC = "C. \"你头顶的叶子能结果实吗？好神奇！\"";
+            opt.correctChoices = "C";
+            opt.neutralChoices = "A";
+            opt.wrongChoices = "B";
         }
         else // round == 4
         {
-            opt.optionA = "A. \"和我一起走吧，我想保护你。\"";
-            opt.optionB = "B. \"你有没有什么梦想？\"";
+            opt.optionA = "A. \"你有没有什么梦想？\"";
+            opt.optionB = "B. \"和我一起走吧，我想保护你。\"";
             opt.optionC = "C. \"听说木最怕砍伐和火焰...\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
     }
@@ -299,29 +299,29 @@ static RoundOptions getRoundOptions(const string& name, int round)
         }
         else if (round == 2)
         {
-            opt.optionA = "A. \"你平时喜欢玩什么游戏呀？我想跟你玩！\"";
-            opt.optionB = "B. \"你的贝壳里面藏着什么秘密呀？\"";
+            opt.optionA = "A. \"你的贝壳里面藏着什么秘密呀？\"";
+            opt.optionB = "B. \"你平时喜欢玩什么游戏呀？我想跟你玩！\"";
             opt.optionC = "C. \"整天就知道玩，幼稚。\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
         else if (round == 3)
         {
-            opt.optionA = "A. \"听说你认真起来贝壳会变得很硬，是真的吗？\"";
-            opt.optionB = "B. \"你见过大海吗？我猜你一定很向往。\"";
-            opt.optionC = "C. \"贝壳再硬也挡不住滚烫的岩浆吧？\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
-            opt.wrongChoices = "C";
+            opt.optionA = "A. \"你见过大海吗？我猜你一定很向往。\"";
+            opt.optionB = "B. \"贝壳再硬也挡不住滚烫的岩浆吧？\"";
+            opt.optionC = "C. \"听说你认真起来贝壳会变得很硬，是真的吗？\"";
+            opt.correctChoices = "C";
+            opt.neutralChoices = "A";
+            opt.wrongChoices = "B";
         }
         else // round == 4
         {
-            opt.optionA = "A. \"你是我见过最有趣的宝可梦，做朋友吧！\"";
-            opt.optionB = "B. \"你见过大海吗？我猜你一定很向往。\"";
+            opt.optionA = "A. \"你见过大海吗？我猜你一定很向往。\"";
+            opt.optionB = "B. \"你是我见过最有趣的宝可梦，做朋友吧！\"";
             opt.optionC = "C. \"贝壳再硬也挡不住滚烫的岩浆吧？\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
     }
@@ -338,29 +338,29 @@ static RoundOptions getRoundOptions(const string& name, int round)
         }
         else if (round == 2)
         {
-            opt.optionA = "A. \"我想变得像你一样强！你愿意教我吗？\"";
-            opt.optionB = "B. \"你最强的战斗是哪一场？快讲讲！\"";
+            opt.optionA = "A. \"你最强的战斗是哪一场？快讲讲！\"";
+            opt.optionB = "B. \"我想变得像你一样强！你愿意教我吗？\"";
             opt.optionC = "C. \"火焰再旺，终有熄灭的一天。\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
         else if (round == 3)
         {
-            opt.optionA = "A. \"你的速度真快！怎么练出来的？\"";
-            opt.optionB = "B. \"你有害怕的东西吗？不会吧不会吧？\"";
-            opt.optionC = "C. \"听说有一种力量能让火焰熄灭...\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
-            opt.wrongChoices = "C";
+            opt.optionA = "A. \"你有害怕的东西吗？不会吧不会吧？\"";
+            opt.optionB = "B. \"听说有一种力量能让火焰熄灭...\"";
+            opt.optionC = "C. \"你的速度真快！怎么练出来的？\"";
+            opt.correctChoices = "C";
+            opt.neutralChoices = "A";
+            opt.wrongChoices = "B";
         }
         else // round == 4
         {
-            opt.optionA = "A. \"总有一天，我会和你并肩作战。\"";
-            opt.optionB = "B. \"你有害怕的东西吗？不会吧不会吧？\"";
+            opt.optionA = "A. \"你有害怕的东西吗？不会吧不会吧？\"";
+            opt.optionB = "B. \"总有一天，我会和你并肩作战。\"";
             opt.optionC = "C. \"听说有一种力量能让火焰熄灭...\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
     }
@@ -377,29 +377,29 @@ static RoundOptions getRoundOptions(const string& name, int round)
         }
         else if (round == 2)
         {
-            opt.optionA = "A. \"你一定很擅长防守和保护自己吧？\"";
-            opt.optionB = "B. \"你平时都躲在哪些地方呀？\"";
+            opt.optionA = "A. \"你平时都躲在哪些地方呀？\"";
+            opt.optionB = "B. \"你一定很擅长防守和保护自己吧？\"";
             opt.optionC = "C. \"缩头乌龟，出来堂堂正正打一架！\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
         else if (round == 3)
         {
-            opt.optionA = "A. \"我相信你不是胆小，只是谨慎罢了。这是智慧。\"";
-            opt.optionB = "B. \"你背上的石头重不重？我帮你背一块？\"";
-            opt.optionC = "C. \"慢吞吞的，能追上谁啊？\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
-            opt.wrongChoices = "C";
+            opt.optionA = "A. \"你背上的石头重不重？我帮你背一块？\"";
+            opt.optionB = "B. \"慢吞吞的，能追上谁啊？\"";
+            opt.optionC = "C. \"我相信你不是胆小，只是谨慎罢了。这是智慧。\"";
+            opt.correctChoices = "C";
+            opt.neutralChoices = "A";
+            opt.wrongChoices = "B";
         }
         else // round == 4
         {
-            opt.optionA = "A. \"无论你信不信任我，我都会站在你这边。\"";
-            opt.optionB = "B. \"你背上的石头重不重？我帮你背一块？\"";
+            opt.optionA = "A. \"你背上的石头重不重？我帮你背一块？\"";
+            opt.optionB = "B. \"无论你信不信任我，我都会站在你这边。\"";
             opt.optionC = "C. \"慢吞吞的，能追上谁啊？\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
     }
@@ -416,29 +416,29 @@ static RoundOptions getRoundOptions(const string& name, int round)
         }
         else if (round == 2)
         {
-            opt.optionA = "A. \"你的速度我根本看不清！怎么练到这么快？\"";
-            opt.optionB = "B. \"你是不是特别讨厌那种又笨又重的东西？\"";
+            opt.optionA = "A. \"你是不是特别讨厌那种又笨又重的东西？\"";
+            opt.optionB = "B. \"你的速度我根本看不清！怎么练到这么快？\"";
             opt.optionC = "C. \"飞得快有什么用？还不是到处躲雨。\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
         else if (round == 3)
         {
-            opt.optionA = "A. \"你是不是并没有看起来那么暴躁？\"";
-            opt.optionB = "B. \"你也想有一个可以信赖的伙伴吗？\"";
-            opt.optionC = "C. \"你也就嗓门大了点。\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
-            opt.wrongChoices = "C";
+            opt.optionA = "A. \"你也想有一个可以信赖的伙伴吗？\"";
+            opt.optionB = "B. \"你也就嗓门大了点。\"";
+            opt.optionC = "C. \"你是不是并没有看起来那么暴躁？\"";
+            opt.correctChoices = "C";
+            opt.neutralChoices = "A";
+            opt.wrongChoices = "B";
         }
         else // round == 4
         {
-            opt.optionA = "A. \"你的力量很独特，我很欣赏你。\"";
-            opt.optionB = "B. \"你也想有一个可以信赖的伙伴吗？\"";
+            opt.optionA = "A. \"你也想有一个可以信赖的伙伴吗？\"";
+            opt.optionB = "B. \"你的力量很独特，我很欣赏你。\"";
             opt.optionC = "C. \"你也就嗓门大了点。\"";
-            opt.correctChoices = "A";
-            opt.neutralChoices = "B";
+            opt.correctChoices = "B";
+            opt.neutralChoices = "A";
             opt.wrongChoices = "C";
         }
     }

@@ -113,7 +113,7 @@ void printPlotBeforeMonster(const char* name)
 void printPlotAfterBefriend(const char* name)
 {
     cout << "\n========================================================" << endl;
-    cout << "  【升华】" << name << " 说：" << endl;
+    cout << "" << name << " 说：" << endl;
     cout << "========================================================\n" << endl;
 
     if (strcmp(name, "钢甲卫") == 0)
