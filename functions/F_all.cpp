@@ -166,7 +166,11 @@ bool battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
         
         if (oneRoundPlayer(player, ai)) break;
 
+        pause();
+
         if (oneRoundAI(ai, player)) break;
+
+        cout << endl << endl;
     }
 
     // 战斗结束清理
@@ -254,9 +258,10 @@ char gameMenu(Player& player, Backpack* backpack, Pokemon* pokemon)
         if (choice == 'R' || choice == 'B' || choice == 'C' || choice == 'S' || choice == 'Q')
             break;
         
-        cout << "输入无效，请输入 r、b、c、s 或 q！" << endl;
+        cout << "输入无效，请输入 r、b、c、s 或 q！" << endl << endl;
     }
     
+    cout << endl;
     return choice;
 }
 
@@ -271,9 +276,7 @@ void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene)
 
     while (true)
     {
-        cout << "\n========== 背包 ==========" << endl;
         backpack->display();
-        cout << "==========================" << endl;
         cout << "U - 使用道具" << endl;
         cout << "C - 关闭背包" << endl;
         cout << "---------------------------" << endl;
@@ -291,7 +294,7 @@ void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene)
 
         if (choice == 'C')
         {
-            cout << "[背包] 已关闭。" << endl;
+            cout << "[背包] 已关闭。" << endl << endl;
             break;
         }
 
@@ -309,7 +312,7 @@ void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene)
         }
         if (!isNumber || input.empty())
         {
-            cout << "[背包] 取消使用。" << endl;
+            cout << "[背包] 取消使用。" << endl << endl;
             continue;
         }
 
@@ -505,7 +508,7 @@ void adjustSkills(Pokemon* pokemon)
 
         if (input.empty() || input == "q" || input == "Q")
         {
-            cout << "[技能] 退出技能调整。" << endl;
+            cout << "[技能] 退出技能调整。" << endl << endl;
             break;
         }
 

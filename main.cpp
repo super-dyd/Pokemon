@@ -45,21 +45,9 @@ int main()
 
         // 初始化背包并给一些初始道具
         Backpack* bp = new Backpack();
-        bp->addItem(new EnergyBottle());
-        bp->addItem(new EnergyBottle());
-        bp->addItem(new LifeBottle());
         bp->addItem(new LifeBottle());
         bp->addItem(new AttackBottle());
-        bp->addItem(new DefenseBottle());
-        bp->addItem(new SpeedBottle());
-        bp->addItem(new EvolutionPack());
-        bp->addItem(new TrapRope());
         player.setBackpack(bp);
-
-        // 测试打印背包（堆叠功能）
-        cout << "\n===== 背包初始状态 =====" << endl;
-        bp->display();
-        cout << "背包格数: " << bp->getCount() << " | 道具总数: " << bp->getTotalCount() << endl;
 
         Map map;
 
@@ -78,6 +66,81 @@ int main()
         map.setEvent(10, 11, new EncounterShadow(10, 11));
         // 7. 混沌龙（最终Boss） - (6, 8)
         map.setEvent(6, 8, new EncounterChaos(6, 8));
+
+        // ==================== 前段事件（20个） ====================
+        // BUFF增益事件
+        map.setEvent(1, 0, new BuffEvent(1, 0, "治愈温泉", BUFF_HEAL_FULL));
+        map.setEvent(3, 0, new BuffEvent(3, 0, "力量果实", BUFF_DAMAGE_BOOST));
+        map.setEvent(5, 0, new BuffEvent(5, 0, "疾风羽毛", BUFF_SPEED_UP));
+        map.setEvent(7, 0, new BuffEvent(7, 0, "铁壁护符", BUFF_DEFENSE_UP));
+        map.setEvent(9, 0, new BuffEvent(9, 0, "生命之种", BUFF_MAXHP_UP));
+        map.setEvent(11, 0, new BuffEvent(11, 0, "治愈温泉", BUFF_HEAL_FULL));
+        map.setEvent(13, 0, new BuffEvent(13, 0, "力量果实", BUFF_DAMAGE_BOOST));
+        map.setEvent(14, 1, new BuffEvent(14, 1, "疾风羽毛", BUFF_SPEED_UP));
+        // BUFF减益事件
+        map.setEvent(14, 3, new BuffEvent(14, 3, "荆棘丛", BUFF_HP_DOWN));
+        map.setEvent(14, 5, new BuffEvent(14, 5, "毒雾沼泽", BUFF_ATK_DOWN));
+        map.setEvent(14, 7, new BuffEvent(14, 7, "催眠花粉", BUFF_SPEED_DOWN));
+        map.setEvent(14, 9, new BuffEvent(14, 9, "岩石陷阱", BUFF_DEFENSE_DOWN));
+        // 道具捡起事件
+        map.setEvent(13, 15, new PickupEnergyBottle(13, 15));
+        map.setEvent(11, 15, new PickupLifeBottle(11, 15));
+        map.setEvent(9, 15, new PickupAttackBottle(9, 15));
+        map.setEvent(7, 15, new PickupDefenseBottle(7, 15));
+        map.setEvent(5, 15, new PickupSpeedBottle(5, 15));
+        map.setEvent(3, 15, new PickupEnergyBottle(3, 15));
+        map.setEvent(1, 15, new PickupLifeBottle(1, 15));
+        map.setEvent(0, 13, new PickupTrapRope(0, 13));
+
+        // ==================== 中段事件（20个） ====================
+        // BUFF增益事件
+        map.setEvent(0, 9, new BuffEvent(0, 9, "铁壁护符", BUFF_DEFENSE_UP));
+        map.setEvent(0, 7, new BuffEvent(0, 7, "生命之种", BUFF_MAXHP_UP));
+        map.setEvent(0, 5, new BuffEvent(0, 5, "治愈温泉", BUFF_HEAL_FULL));
+        map.setEvent(0, 3, new BuffEvent(0, 3, "力量果实", BUFF_DAMAGE_BOOST));
+        map.setEvent(1, 2, new BuffEvent(1, 2, "疾风羽毛", BUFF_SPEED_UP));
+        map.setEvent(3, 2, new BuffEvent(3, 2, "铁壁护符", BUFF_DEFENSE_UP));
+        // BUFF减益事件
+        map.setEvent(5, 2, new BuffEvent(5, 2, "荆棘丛", BUFF_HP_DOWN));
+        map.setEvent(7, 2, new BuffEvent(7, 2, "毒雾沼泽", BUFF_ATK_DOWN));
+        map.setEvent(9, 2, new BuffEvent(9, 2, "催眠花粉", BUFF_SPEED_DOWN));
+        map.setEvent(11, 2, new BuffEvent(11, 2, "岩石陷阱", BUFF_DEFENSE_DOWN));
+        map.setEvent(12, 3, new BuffEvent(12, 3, "诅咒娃娃", BUFF_MAXHP_DOWN));
+        map.setEvent(12, 5, new BuffEvent(12, 5, "荆棘丛", BUFF_HP_DOWN));
+        // 道具捡起事件
+        map.setEvent(12, 8, new PickupAttackBottle(12, 8));
+        map.setEvent(12, 10, new PickupDefenseBottle(12, 10));
+        map.setEvent(12, 12, new PickupSpeedBottle(12, 12));
+        map.setEvent(11, 13, new PickupEvolutionPack(11, 13));
+        map.setEvent(9, 13, new PickupTrapRope(9, 13));
+        map.setEvent(7, 13, new PickupEnergyBottle(7, 13));
+        map.setEvent(5, 13, new PickupLifeBottle(5, 13));
+        map.setEvent(3, 13, new PickupEvolutionPack(3, 13));
+
+        // ==================== 后段事件（20个） ====================
+        // BUFF增益事件
+        map.setEvent(2, 12, new BuffEvent(2, 12, "生命之种", BUFF_MAXHP_UP));
+        map.setEvent(2, 10, new BuffEvent(2, 10, "治愈温泉", BUFF_HEAL_FULL));
+        map.setEvent(2, 8, new BuffEvent(2, 8, "力量果实", BUFF_DAMAGE_BOOST));
+        map.setEvent(2, 6, new BuffEvent(2, 6, "疾风羽毛", BUFF_SPEED_UP));
+        map.setEvent(2, 4, new BuffEvent(2, 4, "铁壁护符", BUFF_DEFENSE_UP));
+        map.setEvent(4, 4, new BuffEvent(4, 4, "生命之种", BUFF_MAXHP_UP));
+        // BUFF减益事件
+        map.setEvent(6, 4, new BuffEvent(6, 4, "毒雾沼泽", BUFF_ATK_DOWN));
+        map.setEvent(8, 4, new BuffEvent(8, 4, "催眠花粉", BUFF_SPEED_DOWN));
+        map.setEvent(10, 4, new BuffEvent(10, 4, "岩石陷阱", BUFF_DEFENSE_DOWN));
+        map.setEvent(10, 6, new BuffEvent(10, 6, "诅咒娃娃", BUFF_MAXHP_DOWN));
+        map.setEvent(10, 8, new BuffEvent(10, 8, "荆棘丛", BUFF_HP_DOWN));
+        // 道具捡起事件
+        map.setEvent(10, 11, new PickupEvolutionPack(10, 11));
+        map.setEvent(8, 11, new PickupTrapRope(8, 11));
+        map.setEvent(6, 11, new PickupTrapRope(6, 11));
+        map.setEvent(4, 11, new PickupEnergyBottle(4, 11));
+        map.setEvent(4, 9, new PickupLifeBottle(4, 9));
+        map.setEvent(4, 7, new PickupAttackBottle(4, 7));
+        map.setEvent(5, 6, new PickupDefenseBottle(5, 6));
+        map.setEvent(7, 6, new PickupSpeedBottle(7, 6));
+        map.setEvent(8, 7, new PickupTrapRope(8, 7));
 
         Dice dice;
 
