@@ -209,14 +209,14 @@ int main()
                     map.update(displayedX, displayedY, 1);
                 }
 
-                if (player.isFinished()) {
-                    map.print();
-                    cout << "恭喜你到达终点！游戏结束！" << endl;
+                if (myPoke->isDead()) {
+                    cout << "\n你的宝可梦倒下了，游戏结束！" << endl;
                     break;
                 }
 
-                if (myPoke->isDead()) {
-                    cout << "\n你的宝可梦倒下了，游戏结束！" << endl;
+                if (player.isFinished()) {
+                    map.print();
+                    cout << "恭喜你到达终点！游戏结束！" << endl;
                     break;
                 }
             }
