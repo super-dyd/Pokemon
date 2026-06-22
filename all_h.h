@@ -16,5 +16,6 @@
 #include "class/Backpack.h"
 #include "functions/F_all.h"
 #include "functions/test_functions.h"
+#include "class/plot.h"
 
 #endif

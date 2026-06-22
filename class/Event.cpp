@@ -6,6 +6,7 @@
 #include "Backpack.h"
 #include "../functions/F_all.h"
 #include "../functions/Dialogue.h"
+#include "plot.h"
 #include <iostream>
 #include <string>
 
@@ -150,25 +151,26 @@ void EncounterGold::Trigger(Player& player) {
         return;
     }
 
+    printPlotBeforeMonster("钢甲卫");
+
     Monster_Gold enemy;
     if (dialogue(*playerPoke, enemy))
     {
-        // 攻略成功，获得经验值
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        printPlotAfterBefriend("钢甲卫");
         gainExp(*playerPoke, enemy);
     }
     else
     {
-        // 战斗（battle函数内部会处理经验值）
         battle(*playerPoke, enemy, player.getBackpack());
         if (playerPoke->isDead())
         {
             triggered = true;
             return;
         }
+        printPlotAfterDefeat("钢甲卫");
     }
 
-    // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【金属爪】技能！" << endl;
     cout << "是否学习？(Y/N): ";
     char choice;
@@ -199,10 +201,13 @@ void EncounterWood::Trigger(Player& player) {
         return;
     }
 
+    printPlotBeforeMonster("翠叶灵");
+
     Monster_Wood enemy;
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        printPlotAfterBefriend("翠叶灵");
         gainExp(*playerPoke, enemy);
     }
     else
@@ -213,9 +218,9 @@ void EncounterWood::Trigger(Player& player) {
             triggered = true;
             return;
         }
+        printPlotAfterDefeat("翠叶灵");
     }
 
-    // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【藤鞭】技能！" << endl;
     cout << "是否学习？(Y/N): ";
     char choice;
@@ -246,10 +251,13 @@ void EncounterWater::Trigger(Player& player) {
         return;
     }
 
+    printPlotBeforeMonster("涟漪贝");
+
     Monster_Water enemy;
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        printPlotAfterBefriend("涟漪贝");
         gainExp(*playerPoke, enemy);
     }
     else
@@ -260,9 +268,9 @@ void EncounterWater::Trigger(Player& player) {
             triggered = true;
             return;
         }
+        printPlotAfterDefeat("涟漪贝");
     }
 
-    // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【天洪】技能！" << endl;
     cout << "是否学习？(Y/N): ";
     char choice;
@@ -293,10 +301,13 @@ void EncounterFire::Trigger(Player& player) {
         return;
     }
 
+    printPlotBeforeMonster("炎蹄兽");
+
     Monster_Fire enemy;
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        printPlotAfterBefriend("炎蹄兽");
         gainExp(*playerPoke, enemy);
     }
     else
@@ -307,9 +318,9 @@ void EncounterFire::Trigger(Player& player) {
             triggered = true;
             return;
         }
+        printPlotAfterDefeat("炎蹄兽");
     }
 
-    // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【火焰拳】技能！" << endl;
     cout << "是否学习？(Y/N): ";
     char choice;
@@ -340,10 +351,13 @@ void EncounterEarth::Trigger(Player& player) {
         return;
     }
 
+    printPlotBeforeMonster("岩铠熊");
+
     Monster_Earth enemy;
     if (dialogue(*playerPoke, enemy))
     {
         cout << "\n（好感度足够，" << enemy.getName() << " 认可了你！）" << endl;
+        printPlotAfterBefriend("岩铠熊");
         gainExp(*playerPoke, enemy);
     }
     else
@@ -354,9 +368,9 @@ void EncounterEarth::Trigger(Player& player) {
             triggered = true;
             return;
         }
+        printPlotAfterDefeat("岩铠熊");
     }
 
-    // 学习元素技能
     cout << "\n" << enemy.getName() << " 想要传授你【泥巴炸弹】技能！" << endl;
     cout << "是否学习？(Y/N): ";
     char choice;
@@ -380,18 +394,18 @@ EncounterShadow::EncounterShadow(int x, int y)
 
 void EncounterShadow::Trigger(Player& player) {
     if (triggered) return;
-    
-    cout << "\n★ Boss遭遇事件触发！(" << x << "," << y << ") 暗影守卫 出现了！★" << endl;
-    
+
+    printPlotBeforeShadowGuard();
+
     Pokemon* playerPoke = player.getPokemon();
     if (!playerPoke) {
         cout << "你没有携带宝可梦，无法战斗！" << endl;
         return;
     }
-    
+
     Monster_Shadow enemy;
     battle(*playerPoke, enemy, player.getBackpack());
-    
+
     if (playerPoke->isDead())
     {
         triggered = true;
@@ -399,8 +413,8 @@ void EncounterShadow::Trigger(Player& player) {
     }
 
     gainExp(*playerPoke, enemy);
+    cout << "\n（暗影守卫倒下了。你感到五行正在慢慢恢复……）" << endl;
     triggered = true;
-    cout << "（Boss战结束，继续前进）" << endl;
 }
 
 // ==================== 混沌龙（最终Boss） ====================
@@ -409,27 +423,29 @@ EncounterChaos::EncounterChaos(int x, int y)
 
 void EncounterChaos::Trigger(Player& player) {
     if (triggered) return;
-    
-    cout << "\n★ 最终Boss遭遇事件触发！(" << x << "," << y << ") 混沌龙 出现了！★" << endl;
-    
+
+    int choice = printPlotBeforeChaosDragon();
+
     Pokemon* playerPoke = player.getPokemon();
     if (!playerPoke) {
         cout << "你没有携带宝可梦，无法战斗！" << endl;
         return;
     }
-    
+
     Monster_Chaos enemy;
     battle(*playerPoke, enemy, player.getBackpack());
-    
+
     if (playerPoke->isDead())
     {
+        printPlotLoseToChaosDragon();
         triggered = true;
         return;
     }
 
-    gainExp(*playerPoke, enemy);
+    // 混沌龙被打败，五行回归——根据对话选项决定结局
+    bool isBefriended = (choice == 1);  // 选A感动了它，选B/C则强行击败
+    printEndingPlot(isBefriended);
     triggered = true;
-    cout << "（最终Boss战结束，继续前进）" << endl;
 }
 
 // ==================== BuffEvent 实现 ====================

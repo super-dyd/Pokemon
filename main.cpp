@@ -24,6 +24,10 @@ int main()
     try {
         Pokemon::initDefaultSkills();
 
+
+        printOpeningQuote();
+        printOpeningPlot();
+
         // ==================== 派生宝可梦三场战斗测试 ====================
         //testDerivedMonsters();
 
