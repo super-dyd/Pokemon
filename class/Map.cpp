@@ -55,7 +55,7 @@ void Map::print() const
                     cout << "■ ";
                     break;
                 case 1:
-                    cout << "○ ";
+                    cout << "\033[32m■ \033[0m";
                     break;
                 case 2:
                     cout << "! ";

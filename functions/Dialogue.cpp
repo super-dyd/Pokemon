@@ -605,6 +605,7 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
                 cout << "请选择(A/B/C): ";
             cin >> choice;
             cin.ignore(1000, '\n');
+            cout << endl;
 
             if (choice == 'A' || choice == 'a' || choice == 'B' || choice == 'b'
                 || choice == 'C' || choice == 'c')
@@ -690,6 +691,7 @@ bool dialogue(Pokemon& player, Pokemon& enemy)
         cout << "请选择(1/2): ";
         cin >> giftChoice;
         cin.ignore(1000, '\n');
+        cout << endl;
         if (giftChoice == '1' || giftChoice == '2') break;
         cout << "输入无效，请输入1或2！" << endl;
     }

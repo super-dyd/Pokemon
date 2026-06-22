@@ -27,6 +27,8 @@ static void askAdjustSkills(Player& player)
     char choice;
     cin >> choice;
     cin.ignore();
+    cout << endl;
+    cout << endl;
     if (choice == 'Y' || choice == 'y')
     {
         adjustSkills(poke);
@@ -199,6 +201,7 @@ void EncounterGold::Trigger(Player& player) {
     char choice;
     cin >> choice;
     cin.ignore();
+    cout << endl;
     if (choice == 'Y' || choice == 'y')
     {
         replaceSkill(playerPoke, new MetalClaw());
@@ -250,6 +253,7 @@ void EncounterWood::Trigger(Player& player) {
     char choice;
     cin >> choice;
     cin.ignore();
+    cout << endl;
     if (choice == 'Y' || choice == 'y')
     {
         replaceSkill(playerPoke, new VineWhip());
@@ -301,6 +305,7 @@ void EncounterWater::Trigger(Player& player) {
     char choice;
     cin >> choice;
     cin.ignore();
+    cout << endl;
     if (choice == 'Y' || choice == 'y')
     {
         replaceSkill(playerPoke, new Flood());
@@ -352,6 +357,7 @@ void EncounterFire::Trigger(Player& player) {
     char choice;
     cin >> choice;
     cin.ignore();
+    cout << endl;
     if (choice == 'Y' || choice == 'y')
     {
         replaceSkill(playerPoke, new FirePunch());
@@ -403,6 +409,7 @@ void EncounterEarth::Trigger(Player& player) {
     char choice;
     cin >> choice;
     cin.ignore();
+    cout << endl;
     if (choice == 'Y' || choice == 'y')
     {
         replaceSkill(playerPoke, new MudBomb());

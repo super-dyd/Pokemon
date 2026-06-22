@@ -231,6 +231,7 @@ int printPlotBeforeChaosDragon()
         cout << "请选择(A/B/C): ";
         cin >> choice;
         cin.ignore(1000, '\n');
+        cout << endl;
         if (choice == 'A' || choice == 'a' ||
             choice == 'B' || choice == 'b' ||
             choice == 'C' || choice == 'c')

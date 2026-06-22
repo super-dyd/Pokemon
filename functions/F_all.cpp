@@ -58,6 +58,7 @@ bool oneRoundPlayer(Pokemon& atk, Pokemon& def)
         else
         {
             cin.ignore(1000, '\n');
+            cout << endl;
             break;
         }
     }
@@ -166,10 +167,11 @@ bool battle(Pokemon& player, Pokemon& ai, Backpack* backpack)
         
         if (oneRoundPlayer(player, ai)) break;
 
-        pause();
+        cout << endl;
 
         if (oneRoundAI(ai, player)) break;
 
+        pause();
         cout << endl << endl;
     }
 
@@ -287,6 +289,7 @@ void openBackpack(Backpack* backpack, Pokemon* target, UseScene scene)
             cout << "请选择：";
             cin >> choice;
             cin.ignore(1000, '\n');
+            cout << endl;
             choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
             if (choice == 'U' || choice == 'C') break;
             cout << "输入无效，请输入 U 或 C！" << endl;
@@ -395,6 +398,7 @@ void replaceSkill(Pokemon* pokemon, Skill* newSkill)
             cout << "\n是否替换现有技能？(Y/N)：";
             cin >> choice;
             cin.ignore(1000, '\n');
+            cout << endl;
             choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
             if (choice == 'Y' || choice == 'N')
                 break;
@@ -440,6 +444,7 @@ void replaceSkill(Pokemon* pokemon, Skill* newSkill)
                  << " 换成 " << newSkill->getName() << " 吗？(Y/N)：";
             cin >> choice;
             cin.ignore(1000, '\n');
+            cout << endl;
             choice = (choice >= 'a' && choice <= 'z') ? (choice - 'a' + 'A') : choice;
 
             if (choice == 'Y')
