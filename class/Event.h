@@ -155,4 +155,55 @@ public:
     void Trigger(Player& player) override;
 };
 
+// ==================== 道具捡起事件 ====================
+
+// 能量瓶捡起事件
+class PickupEnergyBottle : public BaseEvent {
+public:
+    PickupEnergyBottle(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 生命瓶捡起事件
+class PickupLifeBottle : public BaseEvent {
+public:
+    PickupLifeBottle(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 攻击瓶捡起事件
+class PickupAttackBottle : public BaseEvent {
+public:
+    PickupAttackBottle(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 防御瓶捡起事件
+class PickupDefenseBottle : public BaseEvent {
+public:
+    PickupDefenseBottle(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 速度瓶捡起事件
+class PickupSpeedBottle : public BaseEvent {
+public:
+    PickupSpeedBottle(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 进化包捡起事件
+class PickupEvolutionPack : public BaseEvent {
+public:
+    PickupEvolutionPack(int x, int y);
+    void Trigger(Player& player) override;
+};
+
+// 捆仙索捡起事件
+class PickupTrapRope : public BaseEvent {
+public:
+    PickupTrapRope(int x, int y);
+    void Trigger(Player& player) override;
+};
+
 #endif

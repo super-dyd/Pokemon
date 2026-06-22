@@ -120,7 +120,16 @@ enum class EventType {
     BUFF_ATK_DOWN,      // 毒雾沼泽
     BUFF_SPEED_DOWN,    // 催眠花粉
     BUFF_DEFENSE_DOWN,  // 岩石陷阱
-    BUFF_MAXHP_DOWN     // 诅咒娃娃
+    BUFF_MAXHP_DOWN,    // 诅咒娃娃
+
+    // 道具捡起事件
+    PICKUP_ENERGY_BOTTLE,      // 能量瓶
+    PICKUP_LIFE_BOTTLE,        // 生命瓶
+    PICKUP_ATTACK_BOTTLE,      // 攻击瓶
+    PICKUP_DEFENSE_BOTTLE,     // 防御瓶
+    PICKUP_SPEED_BOTTLE,       // 速度瓶
+    PICKUP_EVOLUTION_PACK,     // 进化包
+    PICKUP_TRAP_ROPE           // 捆仙索
 };
 
 

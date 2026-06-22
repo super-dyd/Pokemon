@@ -211,6 +211,15 @@ BaseEvent* EventFactory::createEvent(EventType type, int x, int y) {
         case EventType::BUFF_DEFENSE_DOWN: return new BuffEvent(x, y, "岩石陷阱", BUFF_DEFENSE_DOWN);
         case EventType::BUFF_MAXHP_DOWN:   return new BuffEvent(x, y, "诅咒娃娃", BUFF_MAXHP_DOWN);
 
+        // 道具捡起事件
+        case EventType::PICKUP_ENERGY_BOTTLE:      return new PickupEnergyBottle(x, y);
+        case EventType::PICKUP_LIFE_BOTTLE:        return new PickupLifeBottle(x, y);
+        case EventType::PICKUP_ATTACK_BOTTLE:      return new PickupAttackBottle(x, y);
+        case EventType::PICKUP_DEFENSE_BOTTLE:     return new PickupDefenseBottle(x, y);
+        case EventType::PICKUP_SPEED_BOTTLE:       return new PickupSpeedBottle(x, y);
+        case EventType::PICKUP_EVOLUTION_PACK:     return new PickupEvolutionPack(x, y);
+        case EventType::PICKUP_TRAP_ROPE:          return new PickupTrapRope(x, y);
+
         default:
             cerr << "[EventFactory] 未知事件类型！" << endl;
             return nullptr;
@@ -244,6 +253,15 @@ BaseEvent* EventFactory::createEventByName(const string& name, int x, int y) {
     if (name == "催眠花粉")     return createEvent(EventType::BUFF_SPEED_DOWN, x, y);
     if (name == "岩石陷阱")     return createEvent(EventType::BUFF_DEFENSE_DOWN, x, y);
     if (name == "诅咒娃娃")     return createEvent(EventType::BUFF_MAXHP_DOWN, x, y);
+
+    // 道具捡起事件
+    if (name == "能量瓶")       return createEvent(EventType::PICKUP_ENERGY_BOTTLE, x, y);
+    if (name == "生命瓶")       return createEvent(EventType::PICKUP_LIFE_BOTTLE, x, y);
+    if (name == "攻击瓶")       return createEvent(EventType::PICKUP_ATTACK_BOTTLE, x, y);
+    if (name == "防御瓶")       return createEvent(EventType::PICKUP_DEFENSE_BOTTLE, x, y);
+    if (name == "速度瓶")       return createEvent(EventType::PICKUP_SPEED_BOTTLE, x, y);
+    if (name == "进化包")       return createEvent(EventType::PICKUP_EVOLUTION_PACK, x, y);
+    if (name == "捆仙索")       return createEvent(EventType::PICKUP_TRAP_ROPE, x, y);
 
     cerr << "[EventFactory] 未知事件名称：" << name << endl;
     return nullptr;

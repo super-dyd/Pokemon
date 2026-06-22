@@ -2,6 +2,8 @@
 #include "monster_derived.h"
 #include "skill_derived.h"
 #include "Player.h"
+#include "item.h"
+#include "Backpack.h"
 #include "../functions/F_all.h"
 #include "../functions/Dialogue.h"
 #include <iostream>
@@ -497,4 +499,55 @@ void BuffEvent::Trigger(Player& player) {
 
     triggered = true;
     cout << endl;
+}
+
+// ==================== 道具捡起事件实现 ====================
+
+PickupEnergyBottle::PickupEnergyBottle(int x, int y) : BaseEvent(x, y) {}
+
+void PickupEnergyBottle::Trigger(Player& player) {
+    player.getBackpack()->addItem(new EnergyBottle());
+    cout << "\n[道具捡起] 你捡到了一个【能量瓶】！" << endl;
+}
+
+PickupLifeBottle::PickupLifeBottle(int x, int y) : BaseEvent(x, y) {}
+
+void PickupLifeBottle::Trigger(Player& player) {
+    player.getBackpack()->addItem(new LifeBottle());
+    cout << "\n[道具捡起] 你捡到了一个【生命瓶】！" << endl;
+}
+
+PickupAttackBottle::PickupAttackBottle(int x, int y) : BaseEvent(x, y) {}
+
+void PickupAttackBottle::Trigger(Player& player) {
+    player.getBackpack()->addItem(new AttackBottle());
+    cout << "\n[道具捡起] 你捡到了一个【攻击瓶】！" << endl;
+}
+
+PickupDefenseBottle::PickupDefenseBottle(int x, int y) : BaseEvent(x, y) {}
+
+void PickupDefenseBottle::Trigger(Player& player) {
+    player.getBackpack()->addItem(new DefenseBottle());
+    cout << "\n[道具捡起] 你捡到了一个【防御瓶】！" << endl;
+}
+
+PickupSpeedBottle::PickupSpeedBottle(int x, int y) : BaseEvent(x, y) {}
+
+void PickupSpeedBottle::Trigger(Player& player) {
+    player.getBackpack()->addItem(new SpeedBottle());
+    cout << "\n[道具捡起] 你捡到了一个【速度瓶】！" << endl;
+}
+
+PickupEvolutionPack::PickupEvolutionPack(int x, int y) : BaseEvent(x, y) {}
+
+void PickupEvolutionPack::Trigger(Player& player) {
+    player.getBackpack()->addItem(new EvolutionPack());
+    cout << "\n[道具捡起] 你捡到了一个【进化包】！" << endl;
+}
+
+PickupTrapRope::PickupTrapRope(int x, int y) : BaseEvent(x, y) {}
+
+void PickupTrapRope::Trigger(Player& player) {
+    player.getBackpack()->addItem(new TrapRope());
+    cout << "\n[道具捡起] 你捡到了一个【捆仙索】！" << endl;
 }
