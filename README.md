@@ -1,105 +1,221 @@
-# 宝可梦大冒险项目说明
+# 五行宝可梦大冒险 · Pokemon
 
-欢迎来到宝可梦大冒险项目！这是一个结合了地图探索和宝可梦对战的C++控制台游戏。
+一款基于 **C++17** 的控制台回合制冒险游戏。玩家操控皮卡丘，通过掷骰子在网格地图上探索，
+遭遇野生宝可梦——既可以**对话攻略**（靠好感度免战收服），也可以**回合制对战**；
+一路收集技能与道具，最终挑战最终 Boss **混沌龙**，恢复五行平衡。
 
-## 📁 项目结构
+项目采用 CMake 组织构建，代码按 `entity / world / system / infra / story` 分层，全部位于 `pokemon` 命名空间下。
 
-### 根目录
-- [main.cpp](file:///c:/Users/17790/Desktop/Pokemon/main.cpp) - 游戏入口文件，包含主游戏逻辑和宝可梦对战测试
-- [all_h.h](file:///c:/Users/17790/Desktop/Pokemon/all_h.h) - 统一头文件引用，包含所有类和函数的声明
-- [Launch Game.bat](file:///c:/Users/17790/Desktop/Pokemon/Launch%20Game.bat) - 一键启动游戏的批处理文件
-- [test.bat](file:///c:/Users/17790/Desktop/Pokemon/test.bat) - 测试用批处理文件
+---
 
-### class/ - 核心类目录
-包含游戏的所有核心类定义和实现：
+## 🎮 游戏特色
 
-- [Skill.h](file:///c:/Users/17790/Desktop/Pokemon/class/Skill.h) / [Skill.cpp](file:///c:/Users/17790/Desktop/Pokemon/class/Skill.cpp) - **技能类**
-  - 定义技能名称、威力、属性、消耗
-  - 支持属性克制计算
+- **掷骰子探索**：15 × 16 的网格地图，掷骰子决定前进步数，落脚点触发事件。
+- **五行克制**：金、木、水、火、土 + 电、暗、混沌，共 9 种属性，包含相生相克关系。
+- **对话攻略**：四轮对话 + 送礼，累积好感度；攻略成功可**免战并习得技能**。
+- **技能队列**：最多 4 个出场技能，可从已学技能队列自由替换、组建流派。
+- **丰富事件**：全图共 **67 个事件点**，涵盖增益温泉、减益陷阱、道具捡取与必遇宝可梦。
+- **面向对象 + 设计模式**：抽象基类（技能/道具/事件/Buff）+ 策略模式 + 工厂模式，易扩展。
 
-- [Pokemon.h](file:///c:/Users/17790/Desktop/Pokemon/class/Pokemon.h) / [Pokemon.cpp](file:///c:/Users/17790/Desktop/Pokemon/class/Pokemon.cpp) - **宝可梦类**
-  - 管理宝可梦属性：名字、等级、生命、攻防等
-  - 技能管理（最多4个技能）
-  - Buff系统：攻击、防御、速度、生命上限
-  - **好感度系统**：0~10范围，支持送礼和回礼机制
-  - 显示ASCII血条和技能列表
+---
 
-- [Player.h](file:///c:/Users/17790/Desktop/Pokemon/class/Player.h) / [Player.cpp](file:///c:/Users/17790/Desktop/Pokemon/class/Player.cpp) - **玩家类**
-  - 管理玩家当前坐标和起点坐标
-  - 路径移动系统
-  - 前缀和数组实现路线记录
+## 📁 目录结构
 
-- [Map.h](file:///c:/Users/17790/Desktop/Pokemon/class/Map.h) / [Map.cpp](file:///c:/Users/17790/Desktop/Pokemon/class/Map.cpp) - **地图类**
-  - 二维数组地图（15×16）
-  - 四种格子类型：通路(0)、玩家(1)、事件(2)、空格(3)
-  - 地图打印和更新功能
+```
+Pokemon/
+├── CMakeLists.txt          # CMake 构建脚本（C++17）
+├── Launch Game.bat         # 一键启动已编译的 main.exe
+├── test.bat                # 旧版 g++ 编译脚本（历史遗留）
+├── README.md               # 本文件
+│
+├── include/                # 头文件目录（按模块分层）
+│   ├── all_h.h             #   统一头文件引用（聚合全部模块）
+│   ├── entity/             #   实体层：宝可梦 / 技能 / 道具 / 属性 / 等级 / 背包
+│   │   ├── Pokemon.h  Skill.h  skill_derived.h  monster_derived.h
+│   │   ├── item.h     Element.h  level.h  Backpack.h
+│   ├── world/              #   世界层：地图 / 玩家 / 事件
+│   │   ├── Map.h  Player.h  Event.h
+│   ├── system/            #   系统层：战斗 / 对话 / Buff 效果
+│   │   ├── F_all.h  Dialogue.h  BuffEffect.h
+│   ├── infra/              #   基础设施层：工厂 / 骰子
+│   │   ├── Factory.h  Dice.h
+│   ├── story/              #   剧情层：主线叙事
+│   │   └── plot.h
+│   └── tests/              #   测试接口
+│       └── test_functions.h
+│
+├── src/                    # 源文件目录（与 include/ 一一对应）
+│   ├── entity/             #   Pokemon/Skill/item/Element/level/Backpack 等 .cpp
+│   ├── world/              #   Map/Player/Event .cpp
+│   ├── system/             #   F_all/Dialogue/BuffEffect .cpp
+│   ├── infra/              #   Factory/Dice .cpp
+│   ├── story/              #   plot .cpp
+│   └── game/               #   main.cpp（程序入口）
+│
+├── tests/                  # 测试代码
+│   └── test_functions.cpp
+│
+├── docs/                   # 文档目录
+│   ├── shuoming.md         #   完整项目说明（玩法 + 面向对象详解）
+│   ├── 设计详情与核心代码.md #   设计详情、设计模式与核心代码展示
+│   ├── study.md            #   学习笔记
+│   └── Note.txt            #   开发笔记
+│
+├── build/                  # CMake 构建产物目录
+└── data/ · third_party/    # 预留目录（当前为空）
+```
 
-- [Dice.h](file:///c:/Users/17790/Desktop/Pokemon/class/Dice.h) / [Dice.cpp](file:///c:/Users/17790/Desktop/Pokemon/class/Dice.cpp) - **骰子类**
-  - 随机数生成器
-  - 掷骰子功能
+> 说明：`include/` 与 `src/` 严格镜像对应，头文件通过 `<module>/Xxx.h` 形式包含
+> （例如 `#include "entity/Pokemon.h"`），由 CMake 的 include 根目录统一提供。
 
-- [Element.h](file:///c:/Users/17790/Desktop/Pokemon/class/Element.h) / [Element.cpp](file:///c:/Users/17790/Desktop/Pokemon/class/Element.cpp) - **属性系统**
-  - 7种元素：普通、金、木、水、火、土、电
-  - 属性克制计算
+---
 
-- [level.h](file:///c:/Users/17790/Desktop/Pokemon/class/level.h) / [level.cpp](file:///c:/Users/17790/Desktop/Pokemon/class/level.cpp) - **等级系统**
-  - 经验值管理和升级机制
+## 🚀 构建与运行
 
-### functions/ - 游戏功能函数目录
-包含游戏的各个功能模块：
+### 方式一：CMake 构建（推荐）
 
-- [F_all.h](file:///c:/Users/17790/Desktop/Pokemon/functions/F_all.h) / [F_all.cpp](file:///c:/Users/17790/Desktop/Pokemon/functions/F_all.cpp) - **战斗系统**
-  - `oneRoundPlayer()` - 玩家回合（手动选择技能）
-  - `oneRoundAI()` - AI回合（随机选择技能）
-  - `battle()` - 完整战斗流程
+需要 C++17 编译器（MinGW-w64 g++ 或 MSVC）与 CMake ≥ 3.16：
 
-- [Dialogue.h](file:///c:/Users/17790/Desktop/Pokemon/functions/Dialogue.h) / [Dialogue.cpp](file:///c:/Users/17790/Desktop/Pokemon/functions/Dialogue.cpp) - **对话系统**
-  - `dialogue()` - 完整对话流程（四轮对话+送礼）
-  - `encounterIntro()` - 出场剧情展示
-  - `bossIntro()` - Boss出场剧情
-  - 暗线线索系统、好感度判定、满好感回礼
+```bash
+cmake -S . -B build          # 配置（默认 Release）
+cmake --build build          # 编译
+./build/Pokemon.exe          # 运行（Windows 下产物为 build/Pokemon.exe）
+```
 
-### Else/ - 其他文档
-- [shuoming.md](file:///c:/Users/17790/Desktop/Pokemon/Else/shuoming.md) - 项目说明文档
-- [study.md](file:///c:/Users/17790/Desktop/Pokemon/Else/study.md) - 学习笔记
+### 方式二：直接启动已编译程序
 
-### version_zip/ - 版本归档
-- [Pokemon_0.0.1.zip](file:///c:/Users/17790/Desktop/Pokemon/version_zip/Pokemon_0.0.1.zip) - 历史版本存档
+双击 **`Launch Game.bat`**，它会运行根目录下的 `main.exe`（历史打包的可执行文件，无需安装编译器）。
 
-## 🎮 游戏玩法
+> 注：根目录 `main.exe` 与 CMake 产物 `build/Pokemon.exe` 相互独立。
+> `test.bat` 仍使用旧版 `g++ *.cpp class/*.cpp functions/*.cpp` 命令，与当前目录结构不符，
+> 如需自行编译请以 CMake 方式为准。
 
-1. **地图探索** - 玩家在地图上移动，探索不同格子
-2. **事件触发** - 走到事件格子触发对话或战斗
-3. **对话系统** - 通过四轮对话和送礼提升好感度，成功攻略可习得技能
-4. **宝可梦对战** - 与野生宝可梦进行回合制战斗
+---
 
-## 💬 对话系统
+## ⌨️ 操作说明
 
-- **出场剧情**：展示敌方宝可梦描述，让玩家猜测元素属性
-- **暗线线索**：提供三条线索帮助玩家判断属性
-- **四轮对话**：每轮选择A/B/C选项（D选项可获取追加线索）
-  - 正确选项：好感度+2
-  - 中性选项：好感度不变
-  - 错误选项：好感度-1
-- **好感度提示**：好感度≥5时显示喜好提示
-- **送礼阶段**：送对喜好礼物好感度+3，送错-1
-- **满好感回礼**：好感度≥10可获得专属回礼
+| 按键 | 作用 |
+|------|------|
+| `r` + 回车 | 掷骰子并向前移动 |
+| `b` + 回车 | 打开背包 |
+| `c` + 回车 | 查看宝可梦信息 |
+| `s` + 回车 | 调整出场技能（技能队列） |
+| `q` + 回车 | 退出游戏 |
+| 数字键 | 选择技能 / 菜单选项 |
+| `Y` / `N` | 确认 / 取消 |
 
-## ⚔️ 战斗系统
+地图图例：`○` 玩家位置 · `■` 普通格子 · `!` 事件点。
 
-- **回合制**：玩家先行动，AI后行动
-- **技能选择**：从4个技能中选择1个使用
-- **伤害计算**：基础伤害 = floor(((2*Lv/5+2)*威力*攻击/防御/50)+2) × 属性克制倍率
-- **属性克制**：金克木、木克土、土克水、水克火、火克金、土克电、电克金水
-- **默认技能**：空技能槽会显示"跳个舞"、"讲个笑话"、"微笑"、"发呆"
+---
 
-## 🚀 快速开始
+## 🧩 核心系统概览
 
-1. 双击 `Launch Game.bat` 启动游戏
-2. 或直接编译运行 `main.cpp`
+### 1. 地图与事件（world）
+- 15（宽）× 16（高）网格，玩家最多记录 135 步轨迹（`Player::MAX_STEPS`）。
+- 事件通过基类指针数组 `BaseEvent* eventGrid[HEIGHT][WIDTH]` 存储，`Trigger()` 多态分发。
+- 已触发事件用 `unordered_set` 记录，`O(1)` 去重，避免重复触发。
+- 必遇宝可梦事件（`MustEncounterEvt`）会在玩家经过后回退坐标强制触发。
+
+### 2. 对话攻略（system/Dialogue）
+- **出场剧情**：模糊描述敌方外观，让玩家猜测属性并调整技能。
+- **四轮对话**：每轮 A/B/C 选项（D 可取追加线索）。
+  - 正确选项：好感度 +2；中性：不变；错误：−1。
+- **送礼阶段**：送对喜好礼物 +3，送错 −1。
+- **结果判定**：好感度 **≥ 8 → 攻略成功**（免战并习得技能）；否则进入战斗。满好感（10）可获得专属回礼。
+
+### 3. 战斗系统（system/F_all）
+- 回合制，玩家先手、AI 后手；AI 随机选择技能。
+- **伤害公式**：`floor(((2*Lv/5 + 2) * 威力 * 攻击 / 防御 / 50) + 2) × 属性克制倍率`。
+- **属性克制**：金→木、木→土、土→水、水→火、火→金；土克电、电克金/水；暗与混沌无克制关系。
+- **Buff**：增伤、护盾通过抽象类 `BuffEffect` 多态管理；另有属性瓶百分比加成、技能封锁（捆仙索）等。
+- 战斗日志使用 `queue` 按序记录，战后一次性输出。
+
+### 4. 技能队列（entity/Pokemon）
+- 4 个出场技能槽 + 独立能量回复技能（不占技能栏）。
+- 所有已学技能进入 `skillQueue`，可在 `s` 界面自由替换出场技能；已解锁技能用 `set` 去重有序保存。
+
+### 5. 背包与道具（entity/Backpack · item）
+- `map` 实现同名道具堆叠，`vector` 维护添加顺序以支持按索引访问。
+- 道具分普通型与**限制型**（如属性瓶，含耐药性、每战限次等规则）。
+
+### 6. 成长系统（entity/level）
+- 击败宝可梦获得经验，升级提升属性（HP +2、能量 +3、攻/防/速 +1）。
+
+---
+
+## 🐲 宝可梦一览
+
+| 名称 | 属性 | 身份 |
+|------|------|------|
+| 皮卡丘 | 电 | 玩家初始宝可梦 |
+| 钢甲卫 | 金 | 野生宝可梦 |
+| 翠叶灵 | 木 | 野生宝可梦 |
+| 涟漪贝 | 水 | 野生宝可梦 |
+| 炎蹄兽 | 火 | 野生宝可梦 |
+| 岩铠熊 | 土 | 野生宝可梦 |
+| 暗影守卫 | 暗 | 小 Boss |
+| 混沌龙 | 混沌 | 最终 Boss |
+
+---
+
+## ⚔️ 技能一览（共 21 种）
+
+| 分组 | 数量 | 技能 |
+|------|------|------|
+| 无属性辅助 | 3 | 能量回复、防御罩、力量增幅 |
+| 野生物理 | 5 | 拍打、针叶、水击、飞踢、熊爪 |
+| 元素攻击 | 6 | 金属爪（金）、藤鞭（木）、天洪（水）、火焰拳（火）、泥巴炸弹（土）、电光球（电） |
+| 暗影守卫·暗系 | 3 | 暗影拳、恶之波动、黑夜魔影 |
+| 混沌龙·混沌系 | 4 | 龙息、毁灭爪击、混沌波动、龙威 |
+
+---
+
+## 🎒 道具一览（共 7 种）
+
+| 道具 | 效果 |
+|------|------|
+| 能量瓶 | 战斗中回复 5 点能量，每战限 1 次 |
+| 生命瓶 | 战斗外回满 HP；战斗中回 3 HP |
+| 攻击瓶 / 防御瓶 / 速度瓶 | 限制型：下次战斗对应属性加成（攻/防 +10%、速度 +20%），不可叠加、有耐药性 |
+| 进化包 | 永久随机提升一项基础属性 |
+| 捆仙索 | 战斗中使用，敌方下回合无法使用技能 |
+
+---
+
+## 🏗️ 技术架构
+
+- **语言 / 命名空间**：C++17，所有类型位于 `namespace pokemon`。
+- **分层模块化**：`entity / world / system / infra / story` 各司其职，`include/` 与 `src/` 镜像分离。
+- **面向对象三大特性**：
+  - 封装：私有数据 + 受控接口（如 `setFavorability` 边界保护、`takeDamage` 保底）。
+  - 继承：`Skill / Item / BaseEvent / BuffEffect / Pokemon` 均有派生体系。
+  - 多态：抽象基类 + 虚函数，事件、技能、道具、Buff 统一接口、动态绑定。
+- **设计模式**：
+  - **策略模式**：`BaseEvent / Skill / Item / BuffEffect` 定义算法族，运行时可替换。
+  - **工厂模式**：`SkillFactory / ItemFactory / PokemonFactory / EventFactory` 统一对象创建，
+    支持按枚举或按名称创建，与策略模式配合实现「创建与使用分离」。
+- **容器运用**：`map` + `vector`（背包）、`unordered_set`（事件去重）、`unordered_map`（属性克制表）、
+  `queue`（战斗日志）、`set`（技能解锁）。
+- **异常处理**：索引越界抛 `std::out_of_range`、除零抛 `std::runtime_error`，
+  由 `main` 顶层 `try-catch` 分级捕获，保证程序优雅退出。
+
+---
+
+## 📚 文档索引
+
+| 文档 | 内容 |
+|------|------|
+| [docs/shuoming.md](docs/shuoming.md) | 完整项目说明：玩法、类结构、面向对象四大特性详解 |
+| [docs/设计详情与核心代码.md](docs/设计详情与核心代码.md) | 设计详情、设计模式应用与核心代码展示 |
+| [docs/study.md](docs/study.md) | 学习笔记（语法、工厂模式等） |
+| [docs/Note.txt](docs/Note.txt) | 开发过程中的随手笔记 |
+
+---
 
 ## 📝 开发说明
 
-- 所有头文件通过 `all_h.h` 统一引用
-- 战斗逻辑在 `functions/F_all.cpp` 中
-- 新增功能建议先规划类结构，再逐步实现
+- 统一通过 `include/all_h.h` 聚合引用各模块头文件；新增文件时在 `CMakeLists.txt` 的 `POKEMON_SOURCES` 中登记。
+- 新增宝可梦 / 技能 / 道具 / 事件：继承对应基类，并在相应工厂中添加分支即可，无需改动调用方。
+- 测试接口见 `include/tests/test_functions.h`（如 `testDerivedMonsters()`、`testItemSystem()`），
+  默认在 `main.cpp` 中被注释，需要时可手动启用。
+- 开发语言：C++17 · 编译器：MinGW-w64 / MSVC。
