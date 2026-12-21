@@ -46,7 +46,8 @@ add_executable(Pokemon ${POKEMON_SOURCES})
 target_include_directories(Pokemon PRIVATE include tests)
 
 if(MSVC)
-    target_compile_options(Pokemon PRIVATE /W4)
+    # /utf-8：让 MSVC 按 UTF-8 解析源码（本项目源码含中文），避免 C4819/C2001 等编码错误
+    target_compile_options(Pokemon PRIVATE /W4 /utf-8)
 else()
     target_compile_options(Pokemon PRIVATE -Wall -Wextra)
     if(MINGW)

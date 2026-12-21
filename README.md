@@ -61,34 +61,80 @@ Pokemon/
 │   ├── study.md            #   学习笔记
 │   └── Note.txt            #   开发笔记
 │
-├── build/                  # CMake 构建产物目录
-└── data/ · third_party/    # 预留目录（当前为空）
+└── build/                  # 构建产物目录（已被 .gitignore 忽略）
 ```
 
 > 说明：`include/` 与 `src/` 严格镜像对应，头文件通过 `<module>/Xxx.h` 形式包含
-> （例如 `#include "entity/Pokemon.h"`），由 CMake 的 include 根目录统一提供。
+> （例如 `#include "entity/Pokemon.h"`，由 `-Iinclude` 提供头文件根目录）。
 
 ---
 
-## 🚀 构建与运行
+## 🛠️ 环境依赖与从零运行（Requirements）
 
-### 方式一：CMake 构建（推荐）
+本项目**没有任何第三方库依赖**，只使用 C++ 标准库（STL、iostream），
+因此不需要 pip / npm / vcpkg 之类的包管理器——**装好编译器就能跑**。
 
-需要 C++17 编译器（MinGW-w64 g++ 或 MSVC）与 CMake ≥ 3.16：
+### 依赖清单（相当于 requirements）
+
+| 依赖 | 版本要求 | 是否必需 | 说明 |
+|------|----------|----------|------|
+| C++ 编译器 | 支持 **C++17**（推荐 MinGW-w64 g++ ≥ 11，或 MSVC 2019+） | ✅ 必需 | 仅依赖 C++ 标准库，无第三方包 |
+| CMake | ≥ 3.16 | 可选 | 想用 CMake 构建时才需要 |
+
+> 已验证环境：Windows 11 + MinGW-w64 **g++ 15.1.0**。
+
+### 第 1 步：安装编译器（Windows 推荐 MinGW-w64）
+
+1. 安装 MSYS2，或直接下载 **w64devkit / MinGW-w64** 便携版；
+2. 将 `...\mingw64\bin` 目录加入系统环境变量 `PATH`；
+3. 新开终端验证：
+
+   ```bash
+   g++ --version        # 应输出 g++ (x86_64...) 且版本 ≥ 11
+   ```
+
+> Linux：`sudo apt install build-essential`；macOS：`xcode-select --install`。
+
+### 第 2 步：编译
+
+**方式 A｜直接用 g++（最省事，无需 CMake）**——在项目根目录执行：
 
 ```bash
-cmake -S . -B build          # 配置（默认 Release）
-cmake --build build          # 编译
-./build/Pokemon.exe          # 运行（Windows 下产物为 build/Pokemon.exe）
+g++ -std=c++17 -O2 -Iinclude \
+    src/entity/*.cpp src/world/*.cpp src/system/*.cpp src/infra/*.cpp src/story/*.cpp \
+    tests/test_functions.cpp src/game/main.cpp \
+    -o Pokemon.exe
 ```
 
-### 方式二：直接启动已编译程序
+> `-Iinclude` 必须有：源码用的是 `#include "entity/Pokemon.h"` 这种带模块前缀的写法。
 
-双击 **`Launch Game.bat`**，它会运行根目录下的 `main.exe`（历史打包的可执行文件，无需安装编译器）。
+**方式 B｜CMake（已装 CMake 时推荐，支持增量构建）**：
 
-> 注：根目录 `main.exe` 与 CMake 产物 `build/Pokemon.exe` 相互独立。
-> `test.bat` 仍使用旧版 `g++ *.cpp class/*.cpp functions/*.cpp` 命令，与当前目录结构不符，
-> 如需自行编译请以 CMake 方式为准。
+```bash
+cmake -S . -B build
+cmake --build build
+# 产物：build/Pokemon.exe
+```
+
+### 第 3 步：运行
+
+```bash
+./Pokemon.exe          # 方式 A 的产物（项目根目录）
+./build/Pokemon.exe    # 方式 B 的产物
+```
+
+也可直接双击 **`Launch Game.bat`**（运行根目录 `Pokemon.exe`）；
+双击 **`test.bat`** 会自动执行方式 A 的编译并启动游戏。
+
+### Windows 中文路径提示（重要）
+
+若项目放在**含中文或 `C++` 等特殊字符**的路径下（例如 `D:\桌面\...\C++\Pokemon`），
+MSVC 与 mingw32-make 会因编码问题构建失败（报 `MSB4018` 或 `Illegal byte sequence`）。两种解决办法：
+
+1. **一键脚本（推荐）**：双击根目录的 **`build.bat`**，它会用 `subst` 把项目目录映射成英文盘符 `P:`，
+   再自动配置、编译、运行，**无需移动项目、无需管理员权限**。
+2. **手动映射**：`subst P: "你的项目路径"`，之后统一用 `P:\` 路径执行上面的 CMake 命令；
+   用完 `subst P: /d` 取消映射（重启电脑会自动失效）。
 
 ---
 
