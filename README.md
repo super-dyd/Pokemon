@@ -265,6 +265,7 @@ MSVC 与 mingw32-make 会因编码问题构建失败（报 `MSB4018` 或 `Illega
 |------|------|
 | [docs/shuoming.md](docs/shuoming.md) | 完整项目说明：玩法、类结构、面向对象四大特性详解 |
 | [docs/设计详情与核心代码.md](docs/设计详情与核心代码.md) | 设计详情、设计模式应用与核心代码展示 |
+| [docs/地图与事件多态原理.md](docs/地图与事件多态原理.md) | 地图 / 事件机制与多态原理详解（通俗版） |
 | [docs/study.md](docs/study.md) | 学习笔记（语法、工厂模式等） |
 | [docs/Note.txt](docs/Note.txt) | 开发过程中的随手笔记 |
 
