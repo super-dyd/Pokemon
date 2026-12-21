@@ -19,14 +19,29 @@
 
 ---
 
+## 🚀 怎么玩（最快上手）
+
+| 你想做什么 | 双击哪个 | 说明 |
+|-----------|---------|------|
+| **玩游戏** | 根目录 **`Play.bat`** | 直接运行已编译好的游戏，**不需要重新编译** |
+| **第一次 / 改了代码后编译** | `scripts\build.bat` | 自动完成配置 + 编译，生成 `build\Pokemon.exe` |
+
+> 核心结论：**编译只做一次**。编译好之后平时双击 `Play.bat` 就能玩；
+> 只有当你修改了 `.cpp` / `.h` 源码后，才需要重新双击 `scripts\build.bat` 编一次。
+
+---
+
 ## 📁 目录结构
 
 ```
 Pokemon/
 ├── CMakeLists.txt          # CMake 构建脚本（C++17）
-├── Launch Game.bat         # 一键启动已编译的 main.exe
-├── test.bat                # 旧版 g++ 编译脚本（历史遗留）
+├── Play.bat                # ⭐游玩入口：运行已编译好的游戏（平时只需双击它）
 ├── README.md               # 本文件
+│
+├── scripts/                # 构建脚本目录（所有“编译相关”的 bat 都收在这里）
+│   ├── build.bat           #   ⭐主构建：subst 英文盘符 + CMake + MinGW（首次/改代码后双击）
+│   └── test.bat            #   备选构建：g++ 直接编译（不依赖 CMake）
 │
 ├── include/                # 头文件目录（按模块分层）
 │   ├── all_h.h             #   统一头文件引用（聚合全部模块）
@@ -35,7 +50,7 @@ Pokemon/
 │   │   ├── item.h     Element.h  level.h  Backpack.h
 │   ├── world/              #   世界层：地图 / 玩家 / 事件
 │   │   ├── Map.h  Player.h  Event.h
-│   ├── system/            #   系统层：战斗 / 对话 / Buff 效果
+│   ├── system/             #   系统层：战斗 / 对话 / Buff 效果
 │   │   ├── F_all.h  Dialogue.h  BuffEffect.h
 │   ├── infra/              #   基础设施层：工厂 / 骰子
 │   │   ├── Factory.h  Dice.h
@@ -61,7 +76,7 @@ Pokemon/
 │   ├── study.md            #   学习笔记
 │   └── Note.txt            #   开发笔记
 │
-└── build/                  # 构建产物目录（已被 .gitignore 忽略）
+└── build/                  # 构建产物目录（含 Pokemon.exe，已被 .gitignore 忽略）
 ```
 
 > 说明：`include/` 与 `src/` 严格镜像对应，头文件通过 `<module>/Xxx.h` 形式包含
@@ -79,9 +94,9 @@ Pokemon/
 | 依赖 | 版本要求 | 是否必需 | 说明 |
 |------|----------|----------|------|
 | C++ 编译器 | 支持 **C++17**（推荐 MinGW-w64 g++ ≥ 11，或 MSVC 2019+） | ✅ 必需 | 仅依赖 C++ 标准库，无第三方包 |
-| CMake | ≥ 3.16 | 可选 | 想用 CMake 构建时才需要 |
+| CMake | ≥ 3.16 | 可选 | 用 `scripts\build.bat` 构建时需要 |
 
-> 已验证环境：Windows 11 + MinGW-w64 **g++ 15.1.0**。
+> 已验证环境：Windows 11 + MinGW-w64 **g++ 15.1.0** + CMake 4.4.4。
 
 ### 第 1 步：安装编译器（Windows 推荐 MinGW-w64）
 
@@ -95,46 +110,43 @@ Pokemon/
 
 > Linux：`sudo apt install build-essential`；macOS：`xcode-select --install`。
 
-### 第 2 步：编译
+### 第 2 步：编译（第一次、或改了源码后）
 
-**方式 A｜直接用 g++（最省事，无需 CMake）**——在项目根目录执行：
+**推荐：双击 `scripts\build.bat`** —— 它会自动用 `subst` 映射英文盘符、再用 CMake + MinGW 编译，
+全程无需手动敲命令，最后生成 `build\Pokemon.exe`。
+
+> 若脚本里默认的 `MINGW=D:\mingw64` 或盘符 `P:` 与你的环境不符，打开 `scripts\build.bat` 改一下顶部两行即可。
+
+也可以手动用命令行（**须在纯英文路径下**，中文路径请用上面的脚本）：
 
 ```bash
+# 方式 A：直接用 g++（无需 CMake）
 g++ -std=c++17 -O2 -Iinclude \
     src/entity/*.cpp src/world/*.cpp src/system/*.cpp src/infra/*.cpp src/story/*.cpp \
-    tests/test_functions.cpp src/game/main.cpp \
-    -o Pokemon.exe
+    tests/test_functions.cpp src/game/main.cpp -o Pokemon.exe
+
+# 方式 B：CMake
+cmake -S . -B build -G "MinGW Makefiles"
+cmake --build build          # 产物：build/Pokemon.exe
 ```
 
-> `-Iinclude` 必须有：源码用的是 `#include "entity/Pokemon.h"` 这种带模块前缀的写法。
+### 第 3 步：运行 / 游玩
 
-**方式 B｜CMake（已装 CMake 时推荐，支持增量构建）**：
+**双击根目录 `Play.bat`** 即可（它会自动优先运行最新的 `build\Pokemon.exe`）。
+
+也可命令行直接运行：
 
 ```bash
-cmake -S . -B build
-cmake --build build
-# 产物：build/Pokemon.exe
+build\Pokemon.exe       # CMake 构建的产物（scripts\build.bat 生成）
+Pokemon.exe             # g++ 方式 A 生成的产物
 ```
-
-### 第 3 步：运行
-
-```bash
-./Pokemon.exe          # 方式 A 的产物（项目根目录）
-./build/Pokemon.exe    # 方式 B 的产物
-```
-
-也可直接双击 **`Launch Game.bat`**（运行根目录 `Pokemon.exe`）；
-双击 **`test.bat`** 会自动执行方式 A 的编译并启动游戏。
 
 ### Windows 中文路径提示（重要）
 
 若项目放在**含中文或 `C++` 等特殊字符**的路径下（例如 `D:\桌面\...\C++\Pokemon`），
-MSVC 与 mingw32-make 会因编码问题构建失败（报 `MSB4018` 或 `Illegal byte sequence`）。两种解决办法：
-
-1. **一键脚本（推荐）**：双击根目录的 **`build.bat`**，它会用 `subst` 把项目目录映射成英文盘符 `P:`，
-   再自动配置、编译、运行，**无需移动项目、无需管理员权限**。
-2. **手动映射**：`subst P: "你的项目路径"`，之后统一用 `P:\` 路径执行上面的 CMake 命令；
-   用完 `subst P: /d` 取消映射（重启电脑会自动失效）。
+MSVC 与 mingw32-make 会因编码问题构建失败（报 `MSB4018` 或 `Illegal byte sequence`）。
+`scripts\build.bat` 已内置 `subst` 英文盘符方案自动规避此问题；
+如要手动处理：`subst P: "你的项目路径"`，之后统一用 `P:\` 路径构建，用完 `subst P: /d` 取消。
 
 ---
 
@@ -260,8 +272,10 @@ MSVC 与 mingw32-make 会因编码问题构建失败（报 `MSB4018` 或 `Illega
 
 ## 📝 开发说明
 
-- 统一通过 `include/all_h.h` 聚合引用各模块头文件；新增文件时在 `CMakeLists.txt` 的 `POKEMON_SOURCES` 中登记。
+- 统一通过 `include/all_h.h` 聚合引用各模块头文件；新增源文件时在 `CMakeLists.txt` 的 `POKEMON_SOURCES` 中登记。
 - 新增宝可梦 / 技能 / 道具 / 事件：继承对应基类，并在相应工厂中添加分支即可，无需改动调用方。
 - 测试接口见 `include/tests/test_functions.h`（如 `testDerivedMonsters()`、`testItemSystem()`），
   默认在 `main.cpp` 中被注释，需要时可手动启用。
+- **构建脚本**：`scripts\build.bat`（主，CMake+MinGW）、`scripts\test.bat`（备选，g++）；
+  **游玩脚本**：根目录 `Play.bat`。
 - 开发语言：C++17 · 编译器：MinGW-w64 / MSVC。
